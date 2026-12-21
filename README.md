@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Seu Jarvis de graça no Windows: um avatar flutuante que conversa por voz, entende o que você pede e executa tarefas no computador.</strong></p>
 
-<p align="center"><sub>🖼️ <strong>Duas fotos e o vídeo do app estão na seção <a href="#-demonstração">Demonstração</a>.</strong></sub></p>
+<p align="center"><sub>🖼️ <strong>Duas fotos, o vídeo e o papel de parede para baixar estão na seção <a href="#-demonstração">Demonstração</a>.</strong></sub></p>
 
 **Jarvis Híbrido** é um assistente de voz gratuito e aberto para Windows. Ele fica na sua área de trabalho como um **avatar flutuante** (um orbe que se transforma em rosto holográfico quando você dá um duplo clique). A voz e a conversa são do **Gemini Live**; o raciocínio e a execução das tarefas ficam por conta de um dos **cérebros** escolhidos no menu: **ChatGPT**, até **5 contas gratuitas do Claude** abertas no navegador interno ou o **OpenCode local rodando DeepSeek** — e o **Desktop Commander** executa as ações no PC (abrir programas, mexer em arquivos, pesquisar, etc.).
 
@@ -72,6 +72,12 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
   ▶️ <a href="https://www.youtube.com/watch?v=SsvOAn8pQsQ"><strong>Assistir ao vídeo no YouTube: “Nova interface Jarvis”</strong></a>
   <br>
   <sub>No vídeo, o papel de parede é apenas o cenário (o portal JARVIS). O aplicativo é o <strong>avatar flutuante</strong> por cima do desktop: o orbe vira o rosto holográfico, os painéis do HUD aparecem em volta e o Jarvis conversa e executa os pedidos por voz.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/wallpaper.jpg" alt="Papel de parede do Jarvis Híbrido: portal JARVIS em um anel luminoso sobre a galáxia azul, sem a barra de tarefas" width="100%">
+  <br>
+  <sub><strong>Papel de parede (bônus):</strong> o cenário do vídeo, sem a barra de tarefas (1310 × 690 px, JPG de 211 KB). <a href="docs/wallpaper.jpg"><strong>Baixar a imagem</strong></a> — no GitHub, clique em <strong>Download</strong> (ou em <strong>Raw</strong>). <strong>Como aplicar:</strong> <a href="PAPEL-DE-PAREDE.md">PAPEL-DE-PAREDE.md</a> (no Windows: botão direito no arquivo → <em>Definir como plano de fundo da área de trabalho</em>).</sub>
 </p>
 
 > **A capa** (`docs/capa.jpg`, 1280 × 640 px) também é a imagem recomendada para o **Social preview** do repositório no GitHub: em **Settings → Social preview → Edit**, envie esse arquivo.
@@ -360,7 +366,8 @@ jarvis-hibrido/
 ├─ LEIA-ME.md                 manual detalhado de uso e manutenção
 ├─ AGENTS.md                  mapa enxuto do projeto para agentes de IA
 ├─ CLONAGEM-DE-VOZ.md         guia de voz: Gemini (recomendado) e clonagem opcional (XTTS, Fish Audio, ElevenLabs)
-├─ docs/                      logo, capa do projeto e captura do Jarvis ativado
+├─ PAPEL-DE-PAREDE.md         como baixar e aplicar o papel de parede do cenário JARVIS
+├─ docs/                      logo, capa, captura do Jarvis ativado e papel de parede
 ├─ assets/                    ícones, imagens do HUD e modelos 3D (rosto holográfico)
 ├─ scripts/                   atalho do Windows e geradores de sons
 ├─ sons-candidatos/           sons do modo "trabalhando"

@@ -87,11 +87,12 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 ## Estrutura dos arquivos
 
 ### Documentos e guias
-- `README.md` — página pública do projeto: instalação (Node.js, Python, OpenCode, Gemini Live, Desktop Commander), vídeo de demonstração, cérebros, tese do OpenCode + DeepSeek 1214, créditos e seção para agentes de IA
+- `README.md` — página pública do projeto: instalação (Node.js, Python, OpenCode, Gemini Live, Desktop Commander), vídeo de demonstração, papel de parede para baixar, cérebros, tese do OpenCode + DeepSeek 1214, créditos e seção para agentes de IA
 - `LEIA-ME.md` — este manual de uso e manutenção
 - `AGENTS.md` — mapa enxuto do código para agentes de IA
 - `CLONAGEM-DE-VOZ.md` — guia de voz: Gemini Live, treino XTTS v2 passo a passo, Fish Audio e ElevenLabs com cotas corretas
-- `docs/` — `logo.png`, `capa.jpg` (capa 1280×640 do projeto, usada na Demonstração do README e no Social preview do GitHub) e `jarvis-ativado.jpg` (captura do Jarvis ativado com o HUD)
+- `PAPEL-DE-PAREDE.md` — como baixar e aplicar o papel de parede do cenário JARVIS no Windows (`docs/wallpaper.jpg`, 1310×690)
+- `docs/` — `logo.png`, `capa.jpg` (capa 1280×640 do projeto, usada na Demonstração do README e no Social preview do GitHub), `jarvis-ativado.jpg` (captura do Jarvis ativado com o HUD) e `wallpaper.jpg` (papel de parede 1310×690 do cenário JARVIS, para baixar e aplicar no Windows)
 - `voz-clonada/servidor-voz.py` — cópia sanitizada do servidor XTTS local (opcional: o app usa a instalada em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` nesta máquina ou, em instalação nova, em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py`; nenhum modelo, áudio ou `venv` vem no repositório)
 
 ### Processo principal e preload
