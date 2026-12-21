@@ -5,6 +5,7 @@
   "description": "Assistente de voz flutuante para Windows (Gemini Live) com cérebros ChatGPT, Claude e OpenCode (DeepSeek 1214)",
   "main": "src/main/main.js",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "test": "node test/run.js"

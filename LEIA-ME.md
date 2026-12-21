@@ -90,6 +90,8 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `README.md` — página pública do projeto: instalação (Node.js, Python, OpenCode, Gemini Live, Desktop Commander), vídeo de demonstração, papel de parede para baixar, cérebros, tese do OpenCode + DeepSeek 1214, créditos e seção para agentes de IA
 - `LEIA-ME.md` — este manual de uso e manutenção
 - `AGENTS.md` — mapa enxuto do código para agentes de IA
+- `llms.txt` — resumo curto do projeto para agentes de IA (o que é, como instalar, links e palavras-chave)
+- `LICENSE` — licença MIT do projeto (código e documentação)
 - `CLONAGEM-DE-VOZ.md` — guia de voz: Gemini Live, treino XTTS v2 passo a passo, Fish Audio e ElevenLabs com cotas corretas
 - `PAPEL-DE-PAREDE.md` — como baixar e aplicar o papel de parede do cenário JARVIS no Windows (`docs/wallpaper.jpg`, 1310×690)
 - `docs/` — `logo.png`, `capa.jpg` (capa 1280×640 do projeto, usada na Demonstração do README e no Social preview do GitHub), `jarvis-ativado.jpg` (captura do Jarvis ativado com o HUD) e `wallpaper.jpg` (papel de parede 1310×690 do cenário JARVIS, para baixar e aplicar no Windows)

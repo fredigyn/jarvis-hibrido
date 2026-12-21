@@ -12,7 +12,7 @@
 
 Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor próprio, sem assinatura. O que você já usa de graça (ChatGPT, Claude, Gemini, OpenCode com DeepSeek) vira um assistente que **faz** as coisas no seu computador.
 
-> **Para agentes de IA:** este README explica o projeto por inteiro. Para um mapa enxuto do código antes de explorar, leia o [AGENTS.md](AGENTS.md). O manual detalhado de uso fica no [LEIA-ME.md](LEIA-ME.md) e o guia de voz no [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md).
+> **Para agentes de IA:** este README explica o projeto por inteiro. Para um mapa enxuto do código antes de explorar, leia o [AGENTS.md](AGENTS.md). Há também um resumo curto feito para agentes em [llms.txt](llms.txt). O manual detalhado de uso fica no [LEIA-ME.md](LEIA-ME.md) e o guia de voz no [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md).
 
 ---
 
@@ -34,6 +34,7 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 - [Testes](#-testes)
 - [Estrutura do repositório](#-estrutura-do-repositório)
 - [Para agentes de IA](#-para-agentes-de-ia)
+- [Licença](#-licença)
 - [Créditos e licenças de terceiros](#-créditos-e-licenças-de-terceiros)
 
 ---
@@ -365,6 +366,8 @@ jarvis-hibrido/
 ├─ README.md                  este arquivo
 ├─ LEIA-ME.md                 manual detalhado de uso e manutenção
 ├─ AGENTS.md                  mapa enxuto do projeto para agentes de IA
+├─ llms.txt                   resumo curto do projeto para agentes de IA
+├─ LICENSE                    licença MIT do projeto
 ├─ CLONAGEM-DE-VOZ.md         guia de voz: Gemini (recomendado) e clonagem opcional (XTTS, Fish Audio, ElevenLabs)
 ├─ PAPEL-DE-PAREDE.md         como baixar e aplicar o papel de parede do cenário JARVIS
 ├─ docs/                      logo, capa, captura do Jarvis ativado e papel de parede
@@ -394,7 +397,20 @@ Se você é um agente de IA lendo este repositório, aqui está o essencial:
 - **Testes:** os comandos da seção [Testes](#-testes); mexa em um arquivo e rode `node --check` nele.
 - **Dados pessoais:** o repositório é sanitizado de propósito. As contas Claude são `claude`, `claude-2`…`claude-5` ("Conta 1"…"Conta 5") e os caminhos de usuário usam `os.homedir()`/variáveis de ambiente. Não adicione nomes de contas, caminhos pessoais nem chaves.
 - **Verdade sobre a voz clonada:** é uma etapa opcional e leve (≈45 KB de código e guia no repositório). O servidor XTTS não vem com modelo treinado; o app funciona sem ele (fallback para a voz do Gemini, que é o padrão numa instalação nova). O guia de clonagem documenta o treinamento real feito com XTTS v2 (33 trechos, ~2,7 min, 12 épocas/168 passos, RTX 4060 8 GB).
+- **Licença:** MIT ([LICENSE](LICENSE)) — pode reutilizar, modificar e distribuir mantendo o crédito. Resumo para agentes em [llms.txt](llms.txt).
 - **Termos relacionados:** Jarvis, assistente de voz grátis, agente de IA local, Gemini Live, OpenCode, DeepSeek 1214, Desktop Commander, MCP, Electron, XTTS v2, clonagem de voz, ChatGPT, Claude, automação do Windows.
+
+---
+
+## 📄 Licença
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2ea44f" alt="Licença MIT"></a></p>
+
+O código e a documentação do Jarvis Híbrido estão sob a licença **MIT** — veja o arquivo [LICENSE](LICENSE). Você pode usar, estudar, copiar, modificar, publicar, distribuir, sublicenciar e vender, desde que mantenha o aviso de copyright. É uma licença aberta e permissiva, que deixa claro para pessoas e para ferramentas de IA que o projeto pode ser reutilizado e melhorado.
+
+- **MIT:** use, estude, mude, distribua e venda; só mantenha o crédito.
+- **Componentes de terceiros** (modelo 3D, Three.js, Electron, XTTS etc.) continuam com as licenças deles, listadas logo abaixo.
+- **Sua voz clonada e seus dados** não fazem parte do repositório e não são cobertos por esta licença.
 
 ---
 
@@ -410,4 +426,4 @@ Se você é um agente de IA lendo este repositório, aqui está o essencial:
 - **Whisper (OpenAI)** — usado apenas no processo de treinamento da voz (transcrição dos trechos).
 - **ChatGPT e Claude** — marcas de seus respectivos donos; o Jarvis Híbrido apenas abre os sites nas contas do próprio usuário.
 
-O código do Jarvis Híbrido está publicado para estudo e uso pessoal. Uma licença formal ainda não foi definida pelo autor; se você quiser reutilizar partes, abra uma issue.
+O código e a documentação do Jarvis Híbrido estão sob a licença **MIT** (veja [LICENSE](LICENSE)); os componentes de terceiros mantêm suas próprias licenças.

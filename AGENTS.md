@@ -37,7 +37,7 @@ Guia enxuto para agentes economizarem tokens antes de explorar o repositório.
 ## 3. Onde mexer (mapa direto de arquivos)
 | Assunto | Arquivos |
 |---|---|
-| Documentação pública e imagens do README | `README.md`, `LEIA-ME.md`, `CLONAGEM-DE-VOZ.md`, `PAPEL-DE-PAREDE.md`, `docs/` (logo, capa, captura do Jarvis ativado, papel de parede) |
+| Documentação pública e imagens do README | `README.md`, `LEIA-ME.md`, `CLONAGEM-DE-VOZ.md`, `PAPEL-DE-PAREDE.md`, `llms.txt`, `LICENSE` (MIT), `docs/` (logo, capa, captura do Jarvis ativado, papel de parede) |
 | Ciclo do app, IPC, menu, atalhos (`Ctrl+Shift+J`), ponte com os cérebros | `src/main/main.js`, `src/preload/orb.js` |
 | Filtro de senhas/tokens dos pedidos (testes em `test/seguranca.test.js`) | `src/main/seguranca.js` |
 | Desktop Commander (iniciar, parar, console de diagnóstico) | `src/main/desktop-commander.js` |
