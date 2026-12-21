@@ -56,7 +56,7 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=SsvOAn8pQsQ">
-    <img src="docs/capa.jpg" alt="Capa do Open Jarvis — Meu Jarvis com cérebro de Claude, ChatGPT e DeepSeek; clique para assistir ao vídeo" width="100%">
+    <img src="docs/capa.jpg" alt="Capa do Open Jarvis — Jarvis Híbrido (100% grátis) com cérebro de Claude, ChatGPT e DeepSeek; clique para assistir ao vídeo" width="100%">
   </a>
   <br>
   <sub><strong>Foto 1 — Capa do Open Jarvis.</strong> Clique na imagem ou no link abaixo para assistir ao vídeo <strong>“Nova interface Jarvis”</strong> no YouTube.</sub>
