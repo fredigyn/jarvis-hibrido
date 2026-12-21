@@ -1,4 +1,4 @@
-# Clonagem de voz no Open Jarvis
+# Clonagem de voz no Jarvis Híbrido
 
 > Guia separado do [README.md](README.md): aqui está tudo sobre a voz do Jarvis — a voz pronta do **Gemini Live** (recomendada), o caminho de **clonagem e treinamento local com XTTS v2** que foi feito de verdade neste projeto, o passo a passo até o resultado e as alternativas mais simples (**Fish Audio** e **ElevenLabs**), com as cotas gratuitas corretas.
 
@@ -6,7 +6,7 @@
 
 ## 1. O caminho mais simples: só o Gemini Live
 
-Você **não precisa clonar voz nenhuma** para usar o Open Jarvis. A voz pronta do **Gemini Live** já é muito boa: funciona em qualquer PC compatível com o app, sem Python, sem placa de vídeo dedicada e sem treinar nada.
+Você **não precisa clonar voz nenhuma** para usar o Jarvis Híbrido. A voz pronta do **Gemini Live** já é muito boa: funciona em qualquer PC compatível com o app, sem Python, sem placa de vídeo dedicada e sem treinar nada.
 
 - Por padrão, o Jarvis usa a voz do Gemini (`gemini-4-live`) para falar. Se o servidor local de voz clonada não estiver disponível, ele cai nessa voz automaticamente — nada quebra.
 - Dá para escolher entre várias vozes prontas do Gemini: botão direito no orbe → **🎵 Voz do Gemini** (o padrão é `Charon`).
@@ -40,20 +40,21 @@ O Jarvis suporta uma **voz clonada local** gerada pelo servidor `servidor-voz.py
 
 - O **Gemini Live** continua sendo quem ouve o microfone e entende a conversa; quando o modo de voz é *clonada*, o Jarvis ignora o áudio do Gemini e fala o **texto** da resposta com a voz local, frase por frase, em streaming.
 - O servidor XTTS é iniciado sozinho pelo app (`src/main/voz-clonada.js`) quando a voz clonada está ligada. Ele procura:
-  - `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe`
-  - `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py`
+  - `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe`
+  - `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py`
 - Endereços do servidor (só `127.0.0.1`, porta `8130` por padrão):
   - `GET /saude` → `{"pronto": true}` quando o modelo terminou de carregar
   - `POST /falar` → devolve um WAV completo
   - `POST /falar-stream` → devolve PCM 16 bits, 24 kHz, mono, frase por frase
-- Variáveis aceitas: `VOZ_RAIZ` (pasta base; padrão `C:\OPEN-JARVIS-VOZ-CLONADA`) e `VOZ_PORTA` (padrão `8130`).
-- Se o servidor não existir, não iniciar ou demorar além da conta, a resposta sai com a **voz do Gemini**. O log fica em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\log-servidor-app.txt`.
-- Para trocar: botão direito → **🗣️ Voz do Jarvis** → **Voz clonada (neste computador)** ou **Voz pronta do Gemini**. O padrão de fábrica é tentar a voz clonada.
+- Variáveis aceitas: `VOZ_RAIZ` (pasta base; padrão `C:\JARVIS-HIBRIDO-VOZ-CLONADA`) e `VOZ_PORTA` (padrão `8130`).
+- Quem já usava a pasta antiga `C:\OPEN-JARVIS-VOZ-CLONADA` não precisa mover nada: o app e o servidor procuram primeiro a pasta nova e usam a antiga como reserva.
+- Se o servidor não existir, não iniciar ou demorar além da conta, a resposta sai com a **voz do Gemini**. O log fica em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\log-servidor-app.txt`.
+- Para trocar: botão direito → **🗣️ Voz do Jarvis** → **Voz clonada (neste computador)** ou **Voz pronta do Gemini**. Numa instalação nova o padrão é a **voz pronta do Gemini**; a voz clonada é opcional e se ativa nesse menu.
 
 ### Estrutura de pastas esperada pelo servidor
 
 ```text
-C:\OPEN-JARVIS-VOZ-CLONADA\
+C:\JARVIS-HIBRIDO-VOZ-CLONADA\
 ├─ referencia\novas\
 │  └─ jarvis_nova_01.mp3 ... jarvis_nova_07.mp3   (gravações de referência)
 └─ voz-xtts\
@@ -67,7 +68,7 @@ C:\OPEN-JARVIS-VOZ-CLONADA\
       └─ modelo_passo120_reserva.pth              (reserva)
 ```
 
-> O modelo treinado, as gravações de referência e o `venv` **não são distribuídos no repositório** (são pesados e pessoais). O que o repositório traz é o servidor em [`voz-clonada/servidor-voz.py`](voz-clonada/servidor-voz.py), já sem dados pessoais, para você montar o seu próprio.
+> O modelo treinado, as gravações de referência e o `venv` **não são distribuídos no repositório** (são pesados e pessoais). O que o repositório traz é só a parte leve — o servidor [`voz-clonada/servidor-voz.py`](voz-clonada/servidor-voz.py) (≈19 KB), a integração no app (`src/main/voz-clonada.js`, ≈11 KB) e este guia (≈14 KB), cerca de **45 KB no total** — já sem dados pessoais, para você montar o seu próprio. Toda a parte pesada (Python, XTTS, modelo treinado, checkpoints) fica no seu computador.
 
 ---
 
@@ -79,14 +80,14 @@ C:\OPEN-JARVIS-VOZ-CLONADA\
 
 1. Grave (ou separe) de **8 a 10 minutos** de fala limpa, em português do Brasil, em ambiente silencioso, sem música nem eco. No caso real foram só 7 MP3 (~2,7 min depois de cortados) e funcionou, mas o próprio relatório observa que **mais áudio tende a melhorar** e reduz o risco de o modelo "decorar" os trechos.
 2. Prefira frases variadas, com números, datas, valores e palavras difíceis — o Jarvis fala esse tipo de coisa (o servidor tem regras próprias de limpeza de texto, e o texto longo foi testado com datas, horários, reais, porcentagens e palavras difíceis).
-3. Salve os arquivos em `C:\OPEN-JARVIS-VOZ-CLONADA\referencia\novas\` (o servidor carrega `*.mp3` dessa pasta; WAV também funciona se você ajustar o padrão ou converter para MP3).
+3. Salve os arquivos em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\referencia\novas\` (o servidor carrega `*.mp3` dessa pasta; WAV também funciona se você ajustar o padrão ou converter para MP3).
 
 ### 4.2. Monte o ambiente Python (uma vez)
 
 Use **Python 3.11** (o Python 3.15 padrão do Windows não serve para o Coqui TTS).
 
 ```powershell
-# Na pasta C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts
+# Na pasta C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts
 py -3.11 -m venv venv
 .\venv\Scripts\python -m pip install --upgrade pip
 
@@ -126,11 +127,11 @@ O `Whisper` é usado só na preparação dos dados (transcrição dos trechos) e
 
 1. Copie o checkpoint escolhido para `voz-xtts\modelo-treinado\modelo_passo168.pth` e o reserva para `modelo_passo120_reserva.pth`.
 2. Garanta que `config.json` e `vocab.json` do modelo estejam na mesma pasta `modelo-treinado` (o servidor aponta `TTS_HOME` e `HF_HOME` para ela).
-3. Copie [`voz-clonada/servidor-voz.py`](voz-clonada/servidor-voz.py) para `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` (e mantenha o backup do servidor antigo, se houver).
+3. Copie [`voz-clonada/servidor-voz.py`](voz-clonada/servidor-voz.py) para `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py` (e mantenha o backup do servidor antigo, se houver).
 4. Suba o servidor manualmente uma vez para conferir:
 
 ```powershell
-C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py
+C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py
 # em outro terminal:
 Invoke-RestMethod http://127.0.0.1:8130/saude
 ```
@@ -148,7 +149,7 @@ Invoke-RestMethod http://127.0.0.1:8130/saude
 
 ## 5. Alternativas mais simples: Fish Audio e ElevenLabs
 
-Se você não quer instalar Python/GPU nem treinar modelo, existem serviços online de clonagem de voz. **Eles não estão integrados ao Open Jarvis hoje** — o Jarvis só fala pelo Gemini Live ou pelo servidor XTTS local. Ou seja: nesses serviços você geraria os áudios por fora; para o Jarvis usar essa voz automaticamente seria preciso exportar os arquivos ou desenvolver uma integração nova.
+Se você não quer instalar Python/GPU nem treinar modelo, existem serviços online de clonagem de voz. **Eles não estão integrados ao Jarvis Híbrido hoje** — o Jarvis só fala pelo Gemini Live ou pelo servidor XTTS local. Ou seja: nesses serviços você geraria os áudios por fora; para o Jarvis usar essa voz automaticamente seria preciso exportar os arquivos ou desenvolver uma integração nova.
 
 As cotas gratuitas abaixo foram conferidas nas páginas oficiais em **dezembro de 2026** e podem mudar; confirme antes de contar com elas.
 
@@ -167,7 +168,7 @@ As cotas gratuitas abaixo foram conferidas nas páginas oficiais em **dezembro d
 - **Licença do XTTS v2:** o modelo XTTS v2 do Coqui tem licença própria (**CPML**), de uso **não comercial**. Para uso pessoal no Jarvis tudo bem; para vender ou publicar produtos com a voz, verifique os termos.
 - **Não publique** no repositório o modelo treinado, os áudios de referência nem o `venv`: além de pesados, são dados pessoais/biométricos.
 - O servidor de voz só aceita conexões de `127.0.0.1` (este computador). Não exponha a porta `8130` na internet.
-- O repositório do Open Jarvis é sanitizado: não coloque nomes de contas, caminhos pessoais nem chaves de API nos arquivos.
+- O repositório do Jarvis Híbrido é sanitizado: não coloque nomes de contas, caminhos pessoais nem chaves de API nos arquivos.
 
 ---
 

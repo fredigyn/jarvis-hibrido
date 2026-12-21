@@ -10,7 +10,10 @@ VOZ TREINADA (padrao) - Enderecos (porta 8130):
 import os, re, sys, json, time, threading
 import numpy as np
 
-base = os.environ.get('VOZ_RAIZ', r'C:\OPEN-JARVIS-VOZ-CLONADA')
+base = os.environ.get('VOZ_RAIZ') or next(
+    (p for p in (r'C:\JARVIS-HIBRIDO-VOZ-CLONADA', r'C:\OPEN-JARVIS-VOZ-CLONADA')
+     if os.path.isdir(os.path.join(p, 'voz-xtts'))),
+    r'C:\JARVIS-HIBRIDO-VOZ-CLONADA')
 vox = base + r'\voz-xtts'
 os.environ['TTS_HOME'] = vox + r'\modelo-treinado'
 os.environ['HF_HOME'] = vox + r'\modelo-treinado'

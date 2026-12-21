@@ -1,4 +1,4 @@
-# Open Jarvis
+# Jarvis Híbrido
 
 Assistente de voz para Windows. O Gemini Live escuta e conversa; o cérebro das tarefas é uma página web aberta sob demanda no navegador interno (**ChatGPT** ou **5 contas Claude**) ou o **OpenCode local** (usa o modelo configurado nele, ex.: DeepSeek), escolhidos no menu do botão direito; o Desktop Commander executa ações no computador.
 
@@ -10,7 +10,7 @@ Assistente de voz para Windows. O Gemini Live escuta e conversa; o cérebro das 
 
 1. Extraia a pasta do projeto.
 2. Dê duplo clique em **Instalar e abrir.bat**.
-3. O instalador prepara as dependências, cria o atalho **Open Jarvis** e abre o aplicativo.
+3. O instalador prepara as dependências, cria o atalho **Jarvis Híbrido** e abre o aplicativo.
 
 Não mova a pasta depois de criar o atalho. Se mover, execute o `.bat` novamente.
 
@@ -70,7 +70,8 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 
 ## Voz clonada (e separação de GPU)
 
-- O servidor local de voz XTTS fica em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` (cópia de referência sanitizada no repositório: `voz-clonada/servidor-voz.py`) na porta `8130` (`127.0.0.1`), carregando o modelo treinado `modelo-treinado\modelo_passo168.pth`.
+- O servidor local de voz XTTS fica em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` nesta instalação (o código também aceita a pasta nova `C:\JARVIS-HIBRIDO-VOZ-CLONADA`, que tem prioridade quando existe; cópia de referência sanitizada no repositório: `voz-clonada/servidor-voz.py`) na porta `8130` (`127.0.0.1`), carregando o modelo treinado `modelo-treinado\modelo_passo168.pth`.
+- Numa instalação nova o padrão é a **voz pronta do Gemini**; a voz clonada é uma etapa opcional e a escolha fica salva nas configurações.
 - Ele é iniciado automaticamente pelo app quando **Voz do Jarvis** está em *Voz clonada*. Enquanto o servidor ainda estiver carregando (ou se ele não estiver instalado), o Jarvis usa a voz do Gemini como reserva.
 - **Desempenho:** o servidor de voz clonada roda na **RTX 4060** enquanto o aplicativo Electron do Jarvis roda separado na placa de vídeo integrada (configurado no Windows), evitando engasgos na fala.
 - Guia completo (Gemini Live, passo a passo do XTTS treinado, alternativas Fish Audio/ElevenLabs e licenças): [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md).
@@ -81,7 +82,7 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - **O OpenCode não responde:** confira se o OpenCode Desktop está instalado e aberto, com o modelo (ex.: DeepSeek) configurado. Veja o endereço/senha em **Configurações → OpenCode** e use **Testar OpenCode**.
 - **Desktop Commander não conecta:** ative a conversa novamente e use **Desktop Commander — mostrar console** para conferir o log.
 - **Microfone:** permita o acesso em *Configurações do Windows > Privacidade e segurança > Microfone*.
-- **Logs:** ficam em `%APPDATA%\Open Jarvis\jarvis.log` e `desktop-commander.log`.
+- **Logs:** ficam em `%APPDATA%\Jarvis Híbrido\jarvis.log` e `desktop-commander.log`.
 
 ## Estrutura dos arquivos
 
@@ -91,7 +92,7 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `AGENTS.md` — mapa enxuto do código para agentes de IA
 - `CLONAGEM-DE-VOZ.md` — guia de voz: Gemini Live, treino XTTS v2 passo a passo, Fish Audio e ElevenLabs com cotas corretas
 - `docs/` — `logo.png`, `capa.jpg` (capa 1280×640 do projeto, usada na Demonstração do README e no Social preview do GitHub) e `jarvis-ativado.jpg` (captura do Jarvis ativado com o HUD)
-- `voz-clonada/servidor-voz.py` — cópia sanitizada do servidor XTTS local (o app usa a instalada em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py`)
+- `voz-clonada/servidor-voz.py` — cópia sanitizada do servidor XTTS local (opcional: o app usa a instalada em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` nesta máquina ou, em instalação nova, em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py`; nenhum modelo, áudio ou `venv` vem no repositório)
 
 ### Processo principal e preload
 - `src/main/main.js` — janela, bandeja, menu, atalhos, IPC, ponte com os cérebros (web e OpenCode) e switches de desempenho (a coordenação; o resto foi separado nos módulos abaixo)

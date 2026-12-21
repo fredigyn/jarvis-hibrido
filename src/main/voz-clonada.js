@@ -1,7 +1,8 @@
 'use strict';
 /*
  * Voz clonada do Jarvis (XTTS).
- * - Liga e desliga o servidor de voz que fica em C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts.
+ * - Liga e desliga o servidor de voz que fica em C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts
+ *   (a pasta antiga C:\OPEN-JARVIS-VOZ-CLONADA também é aceita, se existir).
  * - O Gemini continua sendo o "cérebro": a gente ignora o áudio dele e fala o TEXTO da resposta
  *   com a voz clonada, frase por frase, em fila.
  * - O áudio do servidor (PCM 16 bits, 24 kHz, mono) é do mesmo formato do áudio do Gemini,
@@ -12,7 +13,10 @@ const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const RAIZ = process.env.VOZ_RAIZ || 'C:\\OPEN-JARVIS-VOZ-CLONADA';
+const RAIZ = process.env.VOZ_RAIZ || [
+  'C:\\JARVIS-HIBRIDO-VOZ-CLONADA',
+  'C:\\OPEN-JARVIS-VOZ-CLONADA' // instalação anterior: continua funcionando sem mover nada
+].find((p) => fs.existsSync(path.join(p, 'voz-xtts'))) || 'C:\\JARVIS-HIBRIDO-VOZ-CLONADA';
 const PYTHON = path.join(RAIZ, 'voz-xtts', 'venv', 'Scripts', 'python.exe');
 const SCRIPT = path.join(RAIZ, 'voz-xtts', process.env.VOZ_SERVIDOR === 'novo' ? 'servidor-voz-novo.py' : 'servidor-voz.py');
 const LOG = path.join(RAIZ, 'voz-xtts', 'log-servidor-app.txt');

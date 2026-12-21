@@ -1,4 +1,4 @@
-# AGENTS.md — Mapa rápido do Open Jarvis (`C:\jarvis`)
+# AGENTS.md — Mapa rápido do Jarvis Híbrido (`C:\jarvis`)
 
 Guia enxuto para agentes economizarem tokens antes de explorar o repositório.
 
@@ -17,8 +17,8 @@ Guia enxuto para agentes economizarem tokens antes de explorar o repositório.
 ## 2. Arquitetura em 30 segundos
 - **App Electron (`electron ^45.0.0`, entrada `src/main/main.js`)**: serve `src/renderer/` via protocolo `app://jarvis/`.
 - **Conversa por voz (`src/main/gemini.js`)**: Gemini Live (`gemini-4-live`) escuta o microfone e gera texto (`said` / `outputTranscription`).
-- **Voz clonada (`src/main/voz-clonada.js`)**: quando `voiceMode === 'clonada'`, inicia `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe` rodando `servidor-voz.py` (`http://127.0.0.1:8130`; aceita `VOZ_RAIZ` e `VOZ_PORTA`), ignora o áudio do Gemini e envia as frases para `POST /falar-stream` (PCM 16-bit, 24 kHz mono). Fallback automático para voz do Gemini se o servidor não estiver pronto.
-  - Modelo treinado ativo em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\modelo-treinado\modelo_passo168.pth`; cópia sanitizada do servidor no repositório em `voz-clonada/servidor-voz.py`. Guia de voz: `CLONAGEM-DE-VOZ.md`.
+- **Voz clonada (`src/main/voz-clonada.js`)**: quando `voiceMode === 'clonada'` (padrão de instalação nova: `'gemini'`; a voz clonada é opcional), inicia `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe` rodando `servidor-voz.py` (`http://127.0.0.1:8130`; aceita `VOZ_RAIZ` e `VOZ_PORTA`), ignora o áudio do Gemini e envia as frases para `POST /falar-stream` (PCM 16-bit, 24 kHz mono). Fallback automático para voz do Gemini se o servidor não estiver pronto.
+  - Modelo treinado ativo em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\modelo-treinado\modelo_passo168.pth`; cópia sanitizada do servidor no repositório em `voz-clonada/servidor-voz.py`. Guia de voz: `CLONAGEM-DE-VOZ.md`. O código procura primeiro a pasta nova `C:\JARVIS-HIBRIDO-VOZ-CLONADA` e usa a antiga `C:\OPEN-JARVIS-VOZ-CLONADA` como reserva (nesta máquina a instalada ainda é a antiga).
 - **Separação de GPU:** O servidor XTTS roda na **RTX 4060**; o app Electron roda na GPU integrada configurada no Windows para não disputar VRAM/CUDA com a fala. `main.js` ativa switches contra throttling/oclusão (`CalculateNativeWinOcclusion`, `disable-renderer-backgrounding`, `disable-backgrounding-occluded-windows`, `disable-background-timer-throttling`). Reforço no código: `main.js` usa `app.commandLine.appendSwitch('force_low_power_gpu')` e o rosto pede `powerPreference: 'low-power'`; no Windows, `C:\jarvis\node_modules\electron\dist\electron.exe` está em `GpuPreference=1` (economia de energia = placa integrada).
 - **8 Cérebros (6 web + OpenCode local + Gemini para imagens) + Zero-RAM em repouso (`src/main/cerebros.js`, `src/renderer/navegador.js`, `src/main/cerebro-opencode.js`):**
   - Web (menu **🧠 Cérebro**): `chatgpt` (`persist:jarvis-browser`), `claude` (`persist:jarvis-claude`, padrão `PADRAO = 'claude'`), `claude-2` (`persist:jarvis-claude-2`), `claude-3` (`persist:jarvis-claude-3`), `claude-4` (`persist:jarvis-claude-4`) e `claude-5` (`persist:jarvis-claude-5`) — rótulos "Claude (conta 1)" a "Claude (conta 5)".
@@ -51,7 +51,7 @@ Guia enxuto para agentes economizarem tokens antes de explorar o repositório.
 | Cartão Nano Banana no HUD (`#pn-nanobanana`, no lugar do antigo gravador de tela; é a imagem `assets/nanobanana/painel.png` e clicar em qualquer parte abre `https://gemini.google.com` no Google Chrome do Windows por `nanobanana:abrir` em `main.js`, porque o Google bloqueia o login dentro do app; o Jarvis não controla essa página; o clique depende do teste em `avatar-orbe.js`) | `src/renderer/avatar-paineis.js`, `src/renderer/avatar-rosto.css`, `src/renderer/orb.js`, `src/preload/orb.js`, `src/main/main.js` |
 | Gemini Live WebSocket e personalidade | `src/main/gemini.js`, `src/main/personalidade.js`, `src/main/voices.js`, `src/main/opencode.js` (token de voz e tarefas do cérebro OpenCode) |
 | Voz clonada (cliente Node + fila/streaming) | `src/main/voz-clonada.js` |
-| Voz clonada (servidor Python XTTS / GPU) | `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` (cópia sanitizada: `voz-clonada/servidor-voz.py`) |
+| Voz clonada (servidor Python XTTS / GPU) | `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` (cópia sanitizada: `voz-clonada/servidor-voz.py`; a pasta nova `C:\JARVIS-HIBRIDO-VOZ-CLONADA` tem prioridade quando existe) |
 | Reprodução PCM, microfone e UI principal do orbe | `src/renderer/orb.html`, `src/renderer/orb.js`, `src/renderer/pcm-worklet.js` |
 | Painéis HUD (CPU, RAM, GPU, Nano Banana, cotações, cérebro ativo) | `src/main/painel-server.js`, `src/renderer/avatar-paineis.js` |
 | Rosto holográfico (modelo, shaders, olhos, cabeça, 60 fps) | `src/renderer/rosto-holo/index.html`, `src/renderer/avatar-sintetizador.js`, `src/renderer/avatar-rosto.css` |

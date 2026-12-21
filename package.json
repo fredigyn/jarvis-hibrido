@@ -1,8 +1,8 @@
 {
-  "name": "open-jarvis",
-  "productName": "Open Jarvis",
+  "name": "jarvis-hibrido",
+  "productName": "Jarvis Híbrido",
   "version": "1.0.0",
-  "description": "Orbe flutuante de voz (Gemini Live) com o OpenCode como executor",
+  "description": "Assistente de voz flutuante para Windows (Gemini Live) com cérebros ChatGPT, Claude e OpenCode (DeepSeek 1214)",
   "main": "src/main/main.js",
   "private": true,
   "scripts": {

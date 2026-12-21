@@ -1,5 +1,5 @@
 'use strict';
-// Host do avatar: mantém a interface do Open Jarvis (orb, rosto, painéis, sons)
+// Host do avatar: mantém a interface do Jarvis Híbrido (orb, rosto, painéis, sons)
 // e conecta a voz que roda no processo principal: microfone por AudioWorklet,
 // áudio PCM 24 kHz por IPC e estados da conversa.
 (() => {

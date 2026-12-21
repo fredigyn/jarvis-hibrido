@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Open Jarvis - instalacao
+title Jarvis Hibrido - instalacao
 cd /d "%~dp0"
 
 where node >nul 2>nul
@@ -28,10 +28,10 @@ if not exist "node_modules\electron\dist\electron.exe" (
 powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\create-shortcut.ps1"
 if errorlevel 1 goto :fail
 
-echo Abrindo o Open Jarvis...
+echo Abrindo o Jarvis Hibrido...
 start "" "node_modules\electron\dist\electron.exe" "%CD%"
 echo.
-echo Pronto. Da proxima vez use o atalho "Open Jarvis" na area de trabalho.
+echo Pronto. Da proxima vez use o atalho "Jarvis Hibrido" na area de trabalho.
 timeout /t 6 >nul
 exit /b 0
 

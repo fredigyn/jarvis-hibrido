@@ -19,7 +19,7 @@ let server = null;
 /* Utilitários                                                        */
 /* ------------------------------------------------------------------ */
 async function pegarJson(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'user-agent': 'open-jarvis-paineis' } });
+  const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'user-agent': 'jarvis-hibrido-paineis' } });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }

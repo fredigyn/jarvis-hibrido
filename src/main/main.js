@@ -6,6 +6,25 @@ const {
   app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, screen,
   globalShortcut, safeStorage, session, protocol, net, shell, clipboard
 } = require('electron');
+
+// Ao mudar o nome do app, traz configurações, logins e logs da versão anterior (Open Jarvis).
+try {
+  const appData = process.env.APPDATA || app.getPath('appData');
+  const antigo = path.join(appData, 'Open Jarvis');
+  const novo = path.join(appData, 'Jarvis Híbrido');
+  if (fs.existsSync(antigo)) {
+    if (!fs.existsSync(novo)) {
+      fs.renameSync(antigo, novo);
+    } else if (!fs.existsSync(path.join(novo, 'settings.json')) && fs.existsSync(path.join(antigo, 'settings.json'))) {
+      // Se o Electron já criou a pasta nova vazia, move o conteúdo da anterior para dentro dela.
+      for (const item of fs.readdirSync(antigo)) {
+        const destino = path.join(novo, item);
+        if (!fs.existsSync(destino)) fs.renameSync(path.join(antigo, item), destino);
+      }
+    }
+  }
+} catch {}
+
 const { createStore } = require('./settings');
 const { OpenCode } = require('./opencode');
 const { criarCerebroOpenCode } = require('./cerebro-opencode');
@@ -43,7 +62,7 @@ app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 // Todo o app (janela, rosto holografico, paineis) usa a placa de video integrada; a RTX 4060 fica livre para o servidor da voz clonada.
 app.commandLine.appendSwitch('force_low_power_gpu');
-app.setAppUserModelId('local.openjarvis');
+app.setAppUserModelId('local.jarvis.hibrido');
 
 let store, opencode, cerebroOpencode, live, voz, orb, settingsWin, tray;
 let muted = false;
@@ -224,7 +243,7 @@ function createOrb() {
   orb = secureWindow({
     x, y, width, height,
     frame: false, transparent: true, resizable: false, maximizable: false, fullscreenable: false,
-    hasShadow: false, skipTaskbar: true, show: false, title: 'Open Jarvis',
+    hasShadow: false, skipTaskbar: true, show: false, title: 'Jarvis Híbrido',
     backgroundColor: '#00000000', roundedCorners: false
   }, 'orb.js', 'orb.html');
   applyOnTop();
@@ -289,7 +308,7 @@ function setMuted(value) {
 function openSettings() {
   if (settingsWin) return settingsWin.focus();
   settingsWin = secureWindow({
-    width: 560, height: 760, title: 'Open Jarvis — Configurações',
+    width: 560, height: 760, title: 'Jarvis Híbrido — Configurações',
     autoHideMenuBar: true, backgroundColor: '#0b0d12'
   }, 'settings.js', 'settings.html');
   settingsWin.setMenu(null);
@@ -302,7 +321,7 @@ async function askPermission(req) {
   const detail = [req.action || req.permission || req.title, ...(req.resources || req.patterns || [])]
     .filter(Boolean).join('\n') || JSON.stringify(req);
   const { response } = await dialog.showMessageBox({
-    type: 'question', title: 'Open Jarvis', noLink: true, icon: ICON,
+    type: 'question', title: 'Jarvis Híbrido', noLink: true, icon: ICON,
     message: 'O OpenCode pede permissão para continuar a tarefa:',
     detail: detail.slice(0, 1500),
     buttons: ['Negar', 'Permitir uma vez'], defaultId: 0, cancelId: 0
@@ -659,7 +678,7 @@ if (!app.requestSingleInstanceLock()) {
     createOrb();
 
     tray = new Tray(ICON);
-    tray.setToolTip('Open Jarvis');
+    tray.setToolTip('Jarvis Híbrido');
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: '👁️ Mostrar/ocultar orbe', click: toggleOrb },
       { label: '🖥️ Desktop Commander — mostrar console', click: dc.abrirDiagnostico },

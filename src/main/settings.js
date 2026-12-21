@@ -9,7 +9,7 @@ const DEFAULTS = {
   startWithWindows: false,
   voiceServer: 'auto', // auto | opencode | google
   voiceName: 'Charon',
-  voiceMode: 'clonada', // clonada (voz de referência, neste PC) | gemini (voz pronta)
+  voiceMode: 'gemini', // gemini (voz pronta, padrão) | clonada (opcional: servidor XTTS local)
   personalidade: '', // vazio = usa a personalidade padrão (personalidade.js)
   model: 'gemini-4-live',
   serverUrl: '',
