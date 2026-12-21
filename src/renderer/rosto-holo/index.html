@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<!-- Modelo: "Robo_face" por Abhijith Sajikumar — Sketchfab — CC-BY-4.0 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Robô — JARVIS</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02040a; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #cfe6ff;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 46%, #0d2440 0%, #071426 42%, #03060d 78%, #010206 100%);
+    -webkit-user-select: none; user-select: none;
+  }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; outline: none; touch-action: none; }
+
+  /* anéis decorativos atrás do rosto */
+  #aneis { position: fixed; left: 50%; top: 47%; width: 0; height: 0; z-index: 1; pointer-events: none; }
+  #aneis i {
+    position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%);
+    border: 1px solid rgba(90, 180, 255, 0.10);
+  }
+  #aneis i:nth-child(1) { width: 54vmin; height: 54vmin; border-color: rgba(90, 190, 255, 0.14); box-shadow: 0 0 80px rgba(40, 130, 255, 0.10) inset; }
+  #aneis i:nth-child(2) { width: 67vmin; height: 67vmin; border-style: dashed; border-color: rgba(90, 190, 255, 0.13); animation: girar 60s linear infinite; }
+  #aneis i:nth-child(3) { width: 80vmin; height: 80vmin; border-color: rgba(90, 190, 255, 0.06); }
+  @keyframes girar { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* vinheta */
+  #vinheta { position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(ellipse 85% 80% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,2,6,0.55) 100%); }
+
+  #hint {
+    position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
+    z-index: 5; font-size: 11px; letter-spacing: .10em; text-transform: uppercase;
+    color: rgba(170, 210, 255, 0.50); pointer-events: none; text-align: center;
+    white-space: nowrap; transition: opacity .5s;
+  }
+  #hint.some { opacity: 0; }
+
+  #ui {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    display: flex; gap: 10px; align-items: center; z-index: 5;
+    padding: 10px 12px; border-radius: 999px;
+    background: rgba(8, 16, 28, 0.62); border: 1px solid rgba(120, 190, 255, 0.18);
+    backdrop-filter: blur(12px); box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 24px);
+  }
+  button {
+    appearance: none; border: 0; cursor: pointer;
+    font: 500 13px/1 "Segoe UI", system-ui, sans-serif;
+    color: #d8ecff; background: rgba(70, 140, 220, 0.16);
+    border: 1px solid rgba(120, 190, 255, 0.22);
+    padding: 10px 16px; border-radius: 999px;
+    transition: background .2s, border-color .2s, color .2s, transform .1s;
+    white-space: nowrap;
+  }
+  button:hover { background: rgba(90, 170, 255, 0.26); border-color: rgba(150, 210, 255, 0.4); }
+  button:active { transform: scale(0.97); }
+  button.on { background: rgba(80, 200, 255, 0.30); border-color: rgba(120, 230, 255, 0.60); color: #fff; }
+  #bTrab.on { background: rgba(255, 175, 55, 0.28); border-color: rgba(255, 208, 110, 0.72); color: #fff; box-shadow: 0 0 18px rgba(255, 165, 45, 0.38); }
+  #bHolo { border-color: rgba(110, 225, 255, 0.48); box-shadow: 0 0 14px rgba(60, 190, 255, 0.18); }
+  #bHolo.on { background: rgba(55, 195, 255, 0.30); border-color: rgba(130, 238, 255, 0.78); color: #fff; box-shadow: 0 0 20px rgba(70, 210, 255, 0.42); }
+  #bHolo:not(.on) { animation: pulsoLigar 2.2s ease-in-out infinite; }
+  @keyframes pulsoLigar { 0%, 100% { box-shadow: 0 0 8px rgba(70, 195, 255, 0.15); } 50% { box-shadow: 0 0 18px rgba(90, 225, 255, 0.45); } }
+  #aneis { transition: opacity .65s ease; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(8px);
+    z-index: 6; padding: 8px 14px; border-radius: 999px;
+    background: rgba(10, 20, 34, 0.85); border: 1px solid rgba(120,190,255,.25);
+    font-size: 12px; color: #bfe0ff; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s; white-space: nowrap; max-width: 90vw;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #carregando {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 4; text-align: center; color: rgba(175, 215, 255, 0.75);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; pointer-events: none;
+    transition: opacity .5s;
+  }
+  #carregando b { display: block; font-weight: 500; font-size: 11px; letter-spacing: .18em; margin-bottom: 10px; color: rgba(120, 200, 255, 0.85); }
+  #carregando span { display: block; width: 180px; height: 2px; margin: 12px auto 0; background: rgba(100,170,255,.15); border-radius: 2px; overflow: hidden; }
+  #carregando span em { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2fb8ff, #9fe8ff); transition: width .2s; }
+  #carregando.off { opacity: 0; }
+
+  @media (max-width: 640px) {
+    #ui { bottom: 14px; gap: 6px; padding: 8px; }
+    button { padding: 9px 12px; font-size: 12px; }
+    #hint { font-size: 10px; top: 16px; }
+    #toast { bottom: 108px; font-size: 11px; }
+  }
+  /* modo embutido no Jarvis (?embed): fundo transparente e sem botoes/aneis/vinheta */
+  html.embed, html.embed body { background: transparent !important; }
+  html.embed #aneis, html.embed #vinheta, html.embed #hint, html.embed #ui, html.embed #toast, html.embed #carregando { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="aneis"><i></i><i></i><i></i></div>
+<div id="vinheta"></div>
+<div id="hint">Arraste para girar · roda para aproximar</div>
+<div id="carregando"><b>Carregando rosto</b><span><em id="barra"></em></span></div>
+<div id="ui">
+  <button id="bHolo" type="button" class="on">Desligar</button>
+  <button id="bFala" type="button">Falar</button>
+  <button id="bTrab" type="button">Trabalhando</button>
+  <button id="bMic" type="button">Microfone</button>
+  <button id="bGiro" type="button">Girar</button>
+  <button id="bReset" type="button">Centralizar</button>
+</div>
+<div id="toast"></div>
+
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/GLTFLoader.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var EMBED = /[?&]embed\b/.test(location.search);
+  if (EMBED) document.documentElement.classList.add('embed');
+  var GLB_URL = location.protocol === 'app:' ? 'app://jarvis/assets/rosto-holo/robo_face.glb' : '../../../assets/rosto-holo/robo_face.glb';
+  var semTamanho = window.innerWidth < 2 || window.innerHeight < 2;   // iframe oculto no inicio: reenquadra quando aparecer
+  var coberto = false, limpo = false;
+  var canvas = document.getElementById('c');
+  if (EMBED) canvas.addEventListener('dblclick', function () { try { parent.postMessage({ __jarvis_holo_dbl: 1 }, '*'); } catch (e) {} });
+  if (EMBED) window.addEventListener('contextmenu', function (e) { e.preventDefault(); try { parent.postMessage({ __jarvis_holo_menu: 1 }, '*'); } catch (err) {} });   // botao direito: o iframe cobre a tela, entao repassa o pedido do menu ao Jarvis
+  if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls) {
+    document.getElementById('carregando').innerHTML = '<b>Three.js indisponível</b>';
+    return;
+  }
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3400);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Render                                                               */
+  /* ------------------------------------------------------------------ */
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'low-power' });   // placa integrada (a RTX fica livre para a voz clonada)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, EMBED ? 1 : 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+  if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+  if ('toneMapping' in renderer) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+  }
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.01, 100);
+  camera.position.set(0, 0.3, 5);
+
+  var controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.rotateSpeed = 0.7;
+  controls.zoomSpeed = 0.7;
+  controls.autoRotateSpeed = 1.4;
+  controls.minPolarAngle = Math.PI * 0.22;
+  controls.maxPolarAngle = Math.PI * 0.62;
+
+  /* ------------------------------------------------------------------ */
+  /* Bloom seletivo integrado (sem dependências externas, preserva alfa)  */
+  /* Threshold alto para afetar apenas íris, pupila e LED da testa.       */
+  /* ------------------------------------------------------------------ */
+  var bloom = (function criarBloomSeletivo() {
+    var ativo = false;
+    var rtScene = null, rtBright = null, rtBlurH = null, rtBlurV = null;
+    var postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    var quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    var QUAD_VERT = [
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vUv = uv;',
+      '  gl_Position = vec4(position.xy, 0.0, 1.0);',
+      '}'
+    ].join('\n');
+
+    // Extrai só os pixels muito luminosos (threshold alto + joelho suave)
+    var matBright = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uThreshold: { value: 0.98 },
+        uKnee: { value: 0.06 }
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: [
+        'precision highp float;',
+        'varying vec2 vUv;',
+        'uniform sampler2D tDiffuse;',
+        'uniform float uThreshold;',
+        'uniform float uKnee;',
+        'void main() {',
+        '  vec4 tex = texture2D(tDiffuse, vUv);',
+        '  vec3 c = tex.rgb * tex.a;',
+        '  float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));',
+        '  float maxC = max(c.r, max(c.g, c.b));',
+        '  float sinal = max(luma, maxC * 0.92);',
+        '  float soft = clamp((sinal - uThreshold + uKnee) / max(0.0001, 2.0 * uKnee), 0.0, 1.0);',
+        '  float contrib = max(sinal - uThreshold, 0.0) + soft * soft * uKnee * 0.5;',
+        '  float fator = sinal > 0.0001 ? contrib / sinal : 0.0;',
+        '  gl_FragColor = vec4(c * fator, 1.0);',
+        '}'
+      ].join('\n'),
+      depthTest: false, depthWrite: false
+    });
+
+    // Blur gaussiano separável (9 taps)
+    var matBlur = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uDir: { value: new THREE.Vector2(1 / 512, 0) }
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: [
+        'precision highp float;',
+        'varying vec2 vUv;',
+        'uniform sampler2D tDiffuse;',
+        'uniform vec2 uDir;',
+        'void main() {',
+        '  vec3 acc = texture2D(tDiffuse, vUv).rgb * 0.227027;',
+        '  acc += texture2D(tDiffuse, vUv + uDir * 1.384615).rgb * 0.316216;',
+        '  acc += texture2D(tDiffuse, vUv - uDir * 1.384615).rgb * 0.316216;',
+        '  acc += texture2D(tDiffuse, vUv + uDir * 3.230769).rgb * 0.070270;',
+        '  acc += texture2D(tDiffuse, vUv - uDir * 3.230769).rgb * 0.070270;',
+        '  gl_FragColor = vec4(acc, 1.0);',
+        '}'
+      ].join('\n'),
+      depthTest: false, depthWrite: false
+    });
+
+    // Composição final: opacidade 80% + bloom seletivo + transição holográfica
+    var matComp = new THREE.ShaderMaterial({
+      uniforms: {
+        tBase: { value: null },
+        tBloom: { value: null },
+        uStrength: { value: 0.38 },
+        uOpacidade: { value: 0.80 },
+        uHolo: { value: 0.0 },
+        uHoloTime: { value: 0.0 },
+        uHoloDir: { value: 1.0 }
+      },
+      vertexShader: QUAD_VERT,
+      fragmentShader: [
+        'precision highp float;',
+        'varying vec2 vUv;',
+        'uniform sampler2D tBase;',
+        'uniform sampler2D tBloom;',
+        'uniform float uStrength;',
+        'uniform float uOpacidade;',
+        'uniform float uHolo;',
+        'uniform float uHoloTime;',
+        'uniform float uHoloDir;',
+        'void main() {',
+        '  float h = clamp(uHolo, 0.0, 1.0);',
+        '  if (h <= 0.001) { gl_FragColor = vec4(0.0); return; }',
+        '  float trans = sin(3.14159265 * h);',
+        '  float transPow = trans * trans;',
+        // micro-glitch horizontal fatiado durante a transição
+        '  float faixa = floor(vUv.y * 54.0 + uHoloTime * 5.5);',
+        '  float rnd = fract(sin(faixa * 91.7 + floor(uHoloTime * 15.0) * 17.3) * 43758.5453);',
+        '  float jitter = (rnd > 0.74 ? (rnd - 0.87) * 0.048 : 0.0) * transPow;',
+        // leve distorção vertical estilo projeção CRT ao desligar
+        '  vec2 uv = vec2(vUv.x + jitter, vUv.y);',
+        '  float colapso = (1.0 - smoothstep(0.04, 0.36, h)) * (uHoloDir < 0.0 ? 1.0 : 0.35);',
+        '  float scaleY = max(0.03, 1.0 - colapso * 0.96);',
+        '  uv.y = (uv.y - 0.5) / scaleY + 0.5;',
+        '  if (uv.y < 0.0 || uv.y > 1.0) { gl_FragColor = vec4(0.0); return; }',
+        // aberração cromática RGB sutil no pico da transição
+        '  float chroma = 0.011 * transPow;',
+        '  float rBase = texture2D(tBase, vec2(uv.x + chroma, uv.y)).r;',
+        '  vec4 base = texture2D(tBase, uv);',
+        '  float bBase = texture2D(tBase, vec2(uv.x - chroma, uv.y)).b;',
+        '  vec3 baseRGB = mix(base.rgb, vec3(rBase, base.g, bBase), transPow * 0.95);',
+        '  vec3 halo = texture2D(tBloom, uv).rgb * uStrength;',
+        // varredura laser (sobe ao ligar, colapsa de cima para baixo ao desligar)
+        '  float scanY = mix(-0.08, 1.08, h);',
+        '  float distScan = vUv.y - scanY;',
+        '  float reveal = 1.0 - smoothstep(-0.05, 0.03, distScan);',
+        '  float beam = exp(-abs(distScan) * 58.0) * smoothstep(0.01, 0.14, h) * (1.0 - smoothstep(0.90, 1.0, h));',
+        '  float beamSoft = exp(-abs(distScan) * 14.0) * trans * 0.45;',
+        // linhas de varredura holográfica (fortes na transição, quase invisíveis ligado)
+        '  float scanLine = 0.5 + 0.5 * sin(vUv.y * 340.0 - uHoloTime * 9.5);',
+        '  float linhaMod = mix(0.97 + 0.03 * scanLine, 0.62 + 0.58 * scanLine, trans);',
+        // pulso de energia ao travar/ligar e feixe horizontal ao desligar
+        '  vec3 corHolo = vec3(0.32, 0.88, 1.00);',
+        '  float flashLock = exp(-pow((h - 0.92) / 0.065, 2.0)) * (uHoloDir > 0.0 ? 0.65 : 0.0);',
+        '  float linhaOff = exp(-abs(vUv.y - 0.5) * 95.0) * smoothstep(0.38, 0.12, h) * smoothstep(0.0, 0.06, h) * (uHoloDir < 0.0 ? 1.0 : 0.0);',
+        '  float bordaMask = clamp(base.a + 0.12, 0.0, 1.0);',
+        '  vec3 cor = (baseRGB + halo) * linhaMod;',
+        '  cor = mix(cor, cor * vec3(0.70, 1.08, 1.28) + corHolo * 0.35, trans * 0.48);',
+        '  cor += corHolo * (beam * 1.45 + beamSoft * 0.85) * bordaMask;',
+        '  cor += corHolo * flashLock * base.a;',
+        '  cor += vec3(0.65, 0.96, 1.00) * linhaOff * (1.2 * smoothstep(0.0, 0.5, 1.0 - abs(vUv.x - 0.5) * 2.1));',
+        '  float haloA = clamp(max(halo.r, max(halo.g, halo.b)) * 0.90, 0.0, 1.0);',
+        '  float aFinal = max(base.a * uOpacidade, haloA) * reveal * smoothstep(0.0, 0.10, h);',
+        '  float aBeam = (beam * 0.85 + beamSoft * 0.40) * bordaMask + linhaOff * 0.90;',
+        '  gl_FragColor = vec4(cor, clamp(max(aFinal, aBeam), 0.0, 1.0));',
+        '}'
+      ].join('\n'),
+      transparent: true, depthTest: false, depthWrite: false
+    });
+
+    var sBright = new THREE.Scene(), sBlur = new THREE.Scene(), sComp = new THREE.Scene();
+    sBright.add(new THREE.Mesh(quadGeo, matBright));
+    sBlur.add(new THREE.Mesh(quadGeo, matBlur));
+    sComp.add(new THREE.Mesh(quadGeo, matComp));
+
+    var bw = 256, bh = 256;
+
+    function criarAlvos(w, h) {
+      if (rtScene) rtScene.dispose();
+      if (rtBright) rtBright.dispose();
+      if (rtBlurH) rtBlurH.dispose();
+      if (rtBlurV) rtBlurV.dispose();
+
+      var pr = renderer.getPixelRatio();
+      var pw = Math.max(1, Math.floor(w * pr));
+      var ph = Math.max(1, Math.floor(h * pr));
+      bw = Math.max(64, Math.floor(pw * 0.35));
+      bh = Math.max(64, Math.floor(ph * 0.35));
+
+      var isWebGL2 = renderer.capabilities && renderer.capabilities.isWebGL2;
+      var tipo = isWebGL2 && THREE.HalfFloatType ? THREE.HalfFloatType : THREE.UnsignedByteType;
+      var opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: tipo };
+
+      rtScene = new THREE.WebGLRenderTarget(pw, ph, {
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat, type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false
+      });
+      rtBright = new THREE.WebGLRenderTarget(bw, bh, opts);
+      rtBlurH = new THREE.WebGLRenderTarget(bw, bh, opts);
+      rtBlurV = new THREE.WebGLRenderTarget(bw, bh, opts);
+      ativo = true;
+    }
+
+    try {
+      criarAlvos(window.innerWidth, window.innerHeight);
+    } catch (e) {
+      ativo = false;
+    }
+
+    return {
+      resize: function (w, h) {
+        if (!ativo) return;
+        try { criarAlvos(w, h); } catch (e) { ativo = false; }
+      },
+      render: function (strength, holoVal, holoTime, holoDir) {
+        if (!ativo || !rtScene) {
+          renderer.render(scene, camera);
+          return;
+        }
+        var oldClear = renderer.autoClear;
+        renderer.autoClear = true;
+
+        // 1) cena principal com transparência
+        renderer.setRenderTarget(rtScene);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(scene, camera);
+
+        // 2) extrai brilhos acima do threshold
+        matBright.uniforms.tDiffuse.value = rtScene.texture;
+        renderer.setRenderTarget(rtBright);
+        renderer.clear();
+        renderer.render(sBright, postCam);
+
+        // 3) 2 passes de blur gaussiano separável para halo macio
+        matBlur.uniforms.tDiffuse.value = rtBright.texture;
+        matBlur.uniforms.uDir.value.set(1.15 / bw, 0);
+        renderer.setRenderTarget(rtBlurH);
+        renderer.render(sBlur, postCam);
+
+        matBlur.uniforms.tDiffuse.value = rtBlurH.texture;
+        matBlur.uniforms.uDir.value.set(0, 1.15 / bh);
+        renderer.setRenderTarget(rtBlurV);
+        renderer.render(sBlur, postCam);
+
+        matBlur.uniforms.tDiffuse.value = rtBlurV.texture;
+        matBlur.uniforms.uDir.value.set(2.0 / bw, 0);
+        renderer.setRenderTarget(rtBlurH);
+        renderer.render(sBlur, postCam);
+
+        matBlur.uniforms.tDiffuse.value = rtBlurH.texture;
+        matBlur.uniforms.uDir.value.set(0, 2.0 / bh);
+        renderer.setRenderTarget(rtBlurV);
+        renderer.render(sBlur, postCam);
+
+        // 4) compõe na tela preservando alfa
+        matComp.uniforms.tBase.value = rtScene.texture;
+        matComp.uniforms.tBloom.value = rtBlurV.texture;
+        matComp.uniforms.uStrength.value = strength;
+        matComp.uniforms.uHolo.value = (holoVal !== undefined) ? holoVal : 1.0;
+        matComp.uniforms.uHoloTime.value = (holoTime !== undefined) ? holoTime : 0.0;
+        matComp.uniforms.uHoloDir.value = (holoDir !== undefined) ? holoDir : 1.0;
+        renderer.setRenderTarget(null);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(sComp, postCam);
+
+        renderer.autoClear = oldClear;
+      }
+    };
+  })();
+
+  /* ------------------------------------------------------------------ */
+  /* Luzes                                                                */
+  /* ------------------------------------------------------------------ */
+  scene.add(new THREE.HemisphereLight(0xc9dcf0, 0x2a3140, 0.58));
+
+  var key = new THREE.DirectionalLight(0xffffff, 1.28);
+  key.position.set(2.4, 3.2, 4.5);
+  scene.add(key);
+
+  var rimCiano = new THREE.DirectionalLight(0xcfe0f5, 1.45);
+  rimCiano.position.set(-3.6, 1.4, -2.6);
+  scene.add(rimCiano);
+
+  var rimQuente = new THREE.DirectionalLight(0xd9ddff, 1.45);   // rim prateado frio (paleta branco/prata)
+  rimQuente.position.set(3.8, 0.6, -2.4);
+  scene.add(rimQuente);
+
+  var preenchimento = new THREE.PointLight(0xd2dff0, 0.52, 0, 1);
+  preenchimento.position.set(0, -1.2, 3.2);
+  scene.add(preenchimento);
+
+  /* ambiente (reflexos nos metais) */
+  (function criarAmbiente() {
+    var envScene = new THREE.Scene();
+    var esfera = new THREE.Mesh(
+      new THREE.SphereGeometry(60, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vP; void main(){ vec3 n = normalize(vP); vec3 c = mix(vec3(0.014,0.020,0.038), vec3(0.14,0.19,0.28), smoothstep(-0.5, 0.9, n.y)); c += vec3(0.22,0.24,0.28) * smoothstep(0.1, 0.95, n.x) * smoothstep(0.45, -0.25, n.y); c += vec3(0.03,0.09,0.15) * smoothstep(-0.2, 0.8, n.z) * 0.5; gl_FragColor = vec4(c, 1.0); }'
+      })
+    );
+    envScene.add(esfera);
+    function painel(rgb, pos, w, h) {
+      var pm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+      pm.color.setRGB(rgb[0], rgb[1], rgb[2]);
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), pm);
+      p.position.set(pos[0], pos[1], pos[2]);
+      p.lookAt(0, 0, 0);
+      envScene.add(p);
+    }
+    painel([2.6, 2.75, 3.0], [2.5, 4, 6], 7, 5);   // softbox frontal superior
+    painel([0.9, 2.0, 2.8], [-7, 2, 1], 5, 6);     // ciano suave à esquerda
+    painel([2.1, 2.15, 2.8], [7, 0.6, -1], 5, 5);  // prata frio à direita
+    painel([0.35, 0.70, 1.5], [0, 0, -7], 8, 6);   // azul atrás
+    painel([0.8, 0.86, 1.0], [0, -6, 2], 8, 4);    // preenchimento por baixo
+    var rt = new THREE.WebGLCubeRenderTarget(256, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    var cubeCam = new THREE.CubeCamera(0.1, 100, rt);
+    cubeCam.update(renderer, envScene);
+    scene.environment = rt.texture;
+  })();
+
+  /* ------------------------------------------------------------------ */
+  /* Mandíbula que abre ao falar                                          */
+  /* ------------------------------------------------------------------ */
+  var MAT_TUNE = {
+    face1: { metal: 0.18, rough: 0.42, ei: 0.75 },
+    top_head: { metal: 0.2, rough: 0.5, ei: 0.55 },
+    back_head: { metal: 0.25, rough: 0.55, ei: 0.6 },
+    skull__top: { metal: 0.25, rough: 0.55, ei: 0.7 },
+    teath1: { metal: 0.05, rough: 0.3, ei: 0.8 },
+    skull_jaw: { metal: 0.25, rough: 0.55, ei: 0.7 },
+    head_top_and_back_neck: { metal: 0.35, rough: 0.5, ei: 1.5 },
+    neck: { metal: 0.45, rough: 0.5, ei: 0.9 },
+    wire: { metal: 0.7, rough: 0.5, ei: 0.8 },
+    accessories: { metal: 0.6, rough: 0.35, ei: 1.7 },
+    material: { metal: 0.5, rough: 0.4, ei: 1.7 },
+    spin: { metal: 0.5, rough: 0.4, ei: 2.2 }
+  };
+
+  var JAW_MATS = { face1: 1, teath1: 1, skull_jaw: 1 };
+  var JAW_HY = 0.165, JAW_HZ = 0.045, JAW_ANG = 0.18;
+
+  function sstep(a, b, x) {
+    var t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function jawW(mn, x, y) {
+    if (mn === 'skull_jaw') return 1;
+    var hb = 0.0011 + 0.020 * sstep(0.026, 0.048, Math.abs(x));
+    return sstep(0.1300 + hb, 0.1300 - hb, y);
+  }
+
+  function pesosDentes(obj) {
+    var geo = obj.geometry, pos = geo.attributes.position, n = pos.count;
+    var pai = new Int32Array(n), i, r;
+    for (i = 0; i < n; i++) pai[i] = i;
+    function acha(q) { while (pai[q] !== q) { pai[q] = pai[pai[q]]; q = pai[q]; } return q; }
+    function une(a, b) { a = acha(a); b = acha(b); if (a !== b) pai[a] = b; }
+
+    var p = new THREE.Vector3(), mapa = {}, k;
+    for (i = 0; i < n; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+      k = Math.round(p.x * 2e4) + ',' + Math.round(p.y * 2e4) + ',' + Math.round(p.z * 2e4);
+      if (mapa[k] !== undefined) une(i, mapa[k]); else mapa[k] = i;
+    }
+    var idx = geo.index ? geo.index.array : null;
+    var tri = idx ? idx.length / 3 : n / 3;
+    for (var t = 0; t < tri; t++) {
+      var a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+      une(a, b); une(b, c);
+    }
+    var soma = {}, cont = {};
+    for (i = 0; i < n; i++) {
+      r = acha(i);
+      p.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+      soma[r] = (soma[r] || 0) + p.y; cont[r] = (cont[r] || 0) + 1;
+    }
+    var w = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      r = acha(i);
+      w[i] = soma[r] / cont[r] < 0.1335 ? 1 : 0;
+    }
+    return w;
+  }
+
+  var jawParts = [];
+  var jawMaxW = {};
+
+  function prepararMandibula(modelo) {
+    modelo.updateMatrixWorld(true);
+    var pj = new THREE.Vector3();
+    var dj = new THREE.Vector3();
+    var inv3 = new THREE.Matrix3();
+    var inv4 = new THREE.Matrix4();
+
+    modelo.traverse(function (obj) {
+      if (!obj.isMesh || !obj.material) return;
+      var mn = obj.material.name;
+      if (!JAW_MATS[mn]) return;
+      if (!obj.geometry || !obj.geometry.attributes.position) return;
+
+      var pos = obj.geometry.attributes.position;
+      var n = pos.count;
+      var mw = obj.matrixWorld;
+      inv4.copy(mw).invert();
+      inv3.setFromMatrix4(inv4);
+
+      var base = new Float32Array(pos.array);
+      var disp = new Float32Array(n * 3);
+      var wDentes = mn === 'teath1' ? pesosDentes(obj) : null;
+      var maxW = 0;
+      for (var i = 0; i < n; i++) {
+        pj.fromBufferAttribute(pos, i).applyMatrix4(mw);
+        var w = wDentes ? wDentes[i] : jawW(mn, pj.x, pj.y);
+        if (w <= 0) continue;
+        if (w > maxW) maxW = w;
+        dj.set(0, -(pj.z - JAW_HZ), 0.45 * (pj.y - JAW_HY)).multiplyScalar(w * JAW_ANG).applyMatrix3(inv3);
+        disp[i * 3] = dj.x;
+        disp[i * 3 + 1] = dj.y;
+        disp[i * 3 + 2] = dj.z;
+      }
+      jawMaxW[mn] = Math.max(jawMaxW[mn] || 0, maxW);
+      if (maxW > 0) jawParts.push({ mesh: obj, base: base, disp: disp, count: n, aplicado: 0 });
+    });
+  }
+
+  function aplicarMandibula(nivel) {
+    for (var p = 0; p < jawParts.length; p++) {
+      var jp = jawParts[p];
+      if (Math.abs(nivel - jp.aplicado) < 0.0005) continue;
+      jp.aplicado = nivel;
+      var arr = jp.mesh.geometry.attributes.position.array;
+      var base = jp.base, disp = jp.disp, n = jp.count * 3;
+      for (var i = 0; i < n; i++) arr[i] = base[i] + disp[i] * nivel;
+      jp.mesh.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Modelo                                                               */
+  /* ------------------------------------------------------------------ */
+  var modelo = null;
+  var palco = null;
+  var poseInicial = null;
+  var tamModelo = 1;
+  var pronto = false;
+
+  var elCarregando = document.getElementById('carregando');
+  var elBarra = document.getElementById('barra');
+
+  function enquadrar(obj) {
+    var box = new THREE.Box3().setFromObject(obj);
+    var size = box.getSize(new THREE.Vector3());
+    var centro = box.getCenter(new THREE.Vector3());
+    obj.position.sub(centro);
+    obj.updateMatrixWorld(true);
+    box.setFromObject(obj);
+    size = box.getSize(new THREE.Vector3());
+    centro = box.getCenter(new THREE.Vector3());
+    if (centro.lengthSq() > 1e-12) { obj.position.sub(centro); obj.updateMatrixWorld(true); }
+
+    var maior = Math.max(size.x, size.y, size.z);
+    tamModelo = maior;
+    var proporcao = (window.innerWidth >= 2 && window.innerHeight >= 2) ? window.innerWidth / window.innerHeight : 1.6;   // iframe oculto (tamanho 0) no inicio: evita NaN na camera, que fazia os olhos sumirem
+    var folga = Math.max(1, 1.02 / Math.max(0.45, proporcao));
+    var dist = (maior * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.22 * folga / (EMBED ? 0.7125 : 1);   // embutido no Jarvis: rosto 25% menor, mais 5% (0.75 x 0.95)
+
+    camera.near = maior / 100;
+    camera.far = maior * 100;
+    camera.position.set(0, dist * 0.07, dist);
+    camera.updateProjectionMatrix();
+
+    controls.target.set(0, 0, 0);
+    controls.minDistance = dist * 0.5;
+    controls.maxDistance = dist * 2.4;
+    controls.update();
+    poseInicial = { pos: camera.position.clone(), alvo: controls.target.clone() };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Olhos estilo Visão                                                   */
+  /* ------------------------------------------------------------------ */
+  var OLHO_RAIO = 0.28;
+  var olhoUni = null;
+  var olhoLuzes = [];
+  var olhoLuzesBase = [];
+  var trabalhando = false;
+  var olhoTrab = 0;
+
+  var PIVO_CABECA = new THREE.Vector3(0, 0.070, 0.018);
+  var cabecaUni = {
+    uInvModelo: null,
+    uPivCabecaV: { value: new THREE.Vector3() },
+    uRotCabecaV: { value: new THREE.Matrix3() },
+    uPesoCabeca: { value: new THREE.Vector2(0.032, 0.088) },
+    uRespiro: { value: 0 }
+  };
+  var CABECA_GLSL = [
+    'uniform mat4 uInvModelo;',
+    'uniform vec3 uPivCabecaV;',
+    'uniform mat3 uRotCabecaV;',
+    'uniform vec2 uPesoCabeca;',
+    'uniform float uRespiro;',
+    'float pesoCabeca(vec3 p) {',
+    '  float y = (uInvModelo * modelMatrix * vec4(p, 1.0)).y;',
+    '  return smoothstep(uPesoCabeca.x, uPesoCabeca.y, y);',
+    '}',
+    'vec3 dobraCabeca(vec3 pV, float w) {',
+    '  vec3 rel = pV - uPivCabecaV;',
+    '  vec3 r = uPivCabecaV + mix(rel, uRotCabecaV * rel, w);',
+    '  r.y += uRespiro * w;',
+    '  return r;',
+    '}'
+  ].join('\n');
+
+  var OLHO_FRAG = [
+    'precision highp float;',
+    'varying vec3 vPos;',
+    'uniform vec2 uCentro0; uniform vec2 uCentro1;',
+    'uniform vec2 uOlhar;',
+    'uniform float uRaio; uniform float uTrab; uniform float uTempo; uniform float uNivel; uniform float uSibilante;',
+    'uniform float uPiscar; uniform float uPupila;',
+    'void main() {',
+    '  vec2 d0 = vPos.xy - uCentro0;',
+    '  vec2 d1 = vPos.xy - uCentro1;',
+    '  vec2 d = dot(d0, d0) < dot(d1, d1) ? d0 : d1;',
+    '  vec2 gOlho = d / uRaio;',
+    '  vec2 g = gOlho - uOlhar;',
+    '  float r = length(g);',
+    '  float rOlho = length(gOlho);',
+    '  float angOlho = atan(gOlho.y, gOlho.x);',
+    '  float k = clamp(uTrab, 0.0, 1.0);',
+    '  float b1O = pow(0.5 + 0.5 * sin(uTempo * 2.5 - 1.57), 2.2);',
+    '  float b2O = pow(0.5 + 0.5 * sin(uTempo * 2.5 - 0.45), 5.5) * 0.40;',
+    '  float pulso = 0.84 + 0.26 * min(1.2, b1O + b2O);',
+    '  float inten = mix(1.12 + 0.05 * sin(uTempo * 1.6), pulso, k) * (1.0 + 0.184 * k + uNivel * 0.28 + uSibilante * 0.24);',
+    '  float ang = atan(g.y, g.x) + uTempo * mix(0.05, 0.52, k) + 0.10 * k * sin(uTempo * 2.1);',
+    '  vec3 fundoAz = vec3(0.12, 0.30, 0.52);',
+    '  vec3 baseAz  = vec3(0.34, 0.66, 0.93);',
+    '  vec3 meioAz  = vec3(0.64, 0.89, 1.00);',
+    '  vec3 claroAz = vec3(0.95, 0.995, 1.00);',
+    '  vec3 limboAz = vec3(0.14, 0.32, 0.58);',
+    '  vec3 fundoVm = vec3(0.24, 0.11, 0.015);',
+    '  vec3 baseVm  = vec3(0.82, 0.42, 0.045);',
+    '  vec3 meioVm  = vec3(1.00, 0.68, 0.16);',
+    '  vec3 claroVm = vec3(1.00, 0.94, 0.78);',
+    '  vec3 limboVm = vec3(0.11, 0.055, 0.012);',
+    '  vec3 fundo = mix(fundoAz, fundoVm, k);',
+    '  vec3 base = mix(baseAz, baseVm, k);',
+    '  vec3 meio = mix(meioAz, meioVm, k);',
+    '  vec3 claro = mix(claroAz, claroVm, k);',
+    '  vec3 limbo = mix(limboAz, limboVm, k);',
+    '  float a1 = 0.5 + 0.5 * sin(ang * 29.0 + 2.8 * sin(ang * 5.0 + 0.7) + r * 2.0);',
+    '  float a2 = 0.5 + 0.5 * sin(ang * 53.0 - 3.4 * sin(ang * 9.0 + 1.3) + r * 4.0);',
+    '  float a3 = 0.5 + 0.5 * sin(ang * 89.0 + 5.8 * sin(ang * 17.0 + 0.4));',
+    '  float fibras = pow(a1, 2.6) * 0.62 + pow(a2, 3.0) * 0.40 + pow(a3, 3.4) * 0.22;',
+    '  float clump = 0.60 + 0.40 * sin(ang * 3.0 + 1.1 * sin(ang * 7.0 + 0.6) + 0.7 * r);',
+    '  fibras *= 0.62 + 0.55 * clump;',
+    '  float zonaFib = smoothstep(0.26, 0.42, r) * (1.0 - smoothstep(0.80, 0.96, r));',
+    '  float cripta = 0.5 + 0.5 * sin(r * 26.0 - 2.2 * sin(ang * 6.0 + 1.0) + 1.5 * sin(ang * 15.0 + r * 8.0));',
+    '  vec3 iris = mix(fundo, base, smoothstep(0.26, 0.46, r));',
+    '  iris = mix(iris, meio, smoothstep(0.34, 0.66, r) * (1.0 - 0.65 * smoothstep(0.78, 0.95, r)));',
+    '  iris += base * 0.35 * (cripta - 0.5) * zonaFib;',
+    '  iris = mix(iris, claro, clamp(fibras * 1.15, 0.0, 1.0) * zonaFib * 0.98);',
+    '  float c0 = (r - 0.285) / 0.05;',
+    '  iris += claro * exp(-c0 * c0) * (0.32 + 0.18 * k + uSibilante * 0.18);',
+    // ondas concêntricas e arco giratório sutis no modo trabalhando (sensação de processamento vivo)
+    '  float anelR = mix(0.30, 0.82, fract(uTempo * 0.58));',
+    '  float anel = exp(-pow((r - anelR) / 0.055, 2.0)) * smoothstep(0.24, 0.36, r) * (1.0 - smoothstep(0.76, 0.94, r));',
+    '  float arco = pow(0.5 + 0.5 * sin(ang * 2.0 - uTempo * 3.8), 3.0) * zonaFib;',
+    '  iris += claro * (anel * 0.32 + arco * 0.25) * k;',
+    '  iris = mix(iris, limbo, smoothstep(0.82, 0.995, r) * mix(0.80, 0.90, k));',
+    '  iris *= inten;',
+    // pupila respira e foca em sincronia com o batimento no modo trabalhando
+    '  float focoPup = (-0.025 + 0.041 * b1O - 0.016 * b2O) * k;',
+    '  float raioPup = 0.195 - 0.030 * clamp(uNivel, 0.0, 1.0) + 0.034 * clamp(uPupila, 0.0, 1.0) + focoPup + 0.008 * sin(uTempo * 0.8 + 0.5);',
+    '  float pupila = 1.0 - smoothstep(raioPup - 0.036, raioPup + 0.036, r);',
+    '  vec3 corPup = mix(vec3(0.035, 0.095, 0.220), vec3(1.00, 0.68, 0.18), k);',
+    '  corPup = mix(corPup, vec3(1.00, 0.96, 0.84), k * (1.0 - smoothstep(0.0, 0.18, r)));',
+    '  vec3 olhoIris = mix(iris, corPup, pupila);',
+    '  olhoIris *= mix(1.0, 1.65, k);',
+    '  vec2 ga = abs(gOlho);',
+    '  vec3 escleraAz = vec3(0.76, 0.89, 1.00);',
+    '  vec3 escleraVm = vec3(0.875, 0.900, 0.925);',
+    '  vec3 esclera = mix(escleraAz, escleraVm, k);',
+    '  esclera *= 1.0 - 0.21 * smoothstep(0.30, 0.86, ga.y) - 0.21 * smoothstep(1.05, 2.20, ga.x);',
+    '  esclera = mix(esclera, esclera * mix(vec3(0.88, 0.94, 1.00), vec3(1.00, 0.94, 0.84), k), smoothstep(1.25, 2.15, ga.x) * 0.48);',
+    '  esclera += vec3(0.03) * (sin(angOlho * 17.0 + rOlho * 9.0) * 0.5) * smoothstep(1.15, 1.8, rOlho);',
+    '  esclera += meio * mix(0.42, 0.22, k) * exp(-max(r - 1.0, 0.0) * 6.0) * inten;',
+    '  float fora = smoothstep(0.975, 1.03, r);',
+    '  vec3 col = mix(olhoIris, esclera, fora);',
+    '  vec2 g1 = gOlho - vec2(-0.30, 0.34);',
+    '  vec2 g2 = gOlho - vec2(-0.10, 0.54);',
+    '  float h1 = 1.0 - smoothstep(0.055, 0.150, length(g1));',
+    '  float h2 = 1.0 - smoothstep(0.020, 0.070, length(g2));',
+    '  float dentroIris = 1.0 - smoothstep(0.88, 0.99, r);',
+    '  col = mix(col, vec3(1.0), clamp((h1 * 0.78 + h2 * 0.54) * (1.0 + 0.14 * k), 0.0, 1.0) * dentroIris);',
+    '  float fech = clamp(uPiscar, 0.0, 1.0);',
+    '  float yLid = mix(2.00, -1.75, fech);',
+    '  float arcoLid = (0.26 + 0.104 * k) * (1.0 - smoothstep(0.0, 1.45, abs(gOlho.x - 0.05)));',
+    '  float yBorda = yLid - arcoLid;',
+    '  float tampa = smoothstep(yBorda - 0.04, yBorda + 0.04, gOlho.y) * smoothstep(0.0, 0.03, fech);',
+    '  vec3 peleLid = mix(vec3(0.65, 0.69, 0.89), vec3(0.78, 0.67, 0.80), k);',
+    '  float gradLid = clamp((gOlho.y - yBorda) / 2.2, 0.0, 1.0);',
+    '  vec3 corLid = peleLid * mix(0.80, 1.04, gradLid);',
+    '  corLid *= 1.0 - 0.07 * smoothstep(0.9, 2.0, abs(gOlho.x));',
+    '  float lash = 1.0 - smoothstep(0.0, 0.075, abs(gOlho.y - yBorda));',
+    '  corLid = mix(corLid, vec3(0.13, 0.12, 0.26), lash * 0.60);',
+    '  col = mix(col, corLid, tampa);',
+    '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
+    '}'
+  ].join('\n');
+
+  var OLHO_VERT = [
+    'varying vec3 vPos;',
+    'uniform mat4 uInvModelo; uniform vec3 uPivCabecaV; uniform mat3 uRotCabecaV; uniform vec2 uPesoCabeca; uniform float uRespiro;',
+    'void main() {',
+    '  vPos = position;',
+    '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+    '  float w = smoothstep(uPesoCabeca.x, uPesoCabeca.y, (uInvModelo * modelMatrix * vec4(position, 1.0)).y);',
+    '  vec3 rel = mv.xyz - uPivCabecaV;',
+    '  mv.xyz = uPivCabecaV + mix(rel, uRotCabecaV * rel, w);',
+    '  mv.y += uRespiro * w;',
+    '  gl_Position = projectionMatrix * mv;',
+    '}'
+  ].join('\n');
+
+  function prepararOlhos(modelo) {
+    var malha = null;
+    modelo.traverse(function (o) {
+      if (o.isMesh && o.material && o.material.name === 'material_12') malha = o;
+    });
+    if (!malha || !malha.geometry) return;
+
+    var pos = malha.geometry.attributes.position;
+    var n = pos.count, i, mx = 0;
+    for (i = 0; i < n; i++) mx += pos.getX(i);
+    mx /= n;
+    var acc = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }], cnt = [0, 0];
+    for (i = 0; i < n; i++) {
+      var k = pos.getX(i) < mx ? 0 : 1;
+      acc[k].x += pos.getX(i); acc[k].y += pos.getY(i); acc[k].z += pos.getZ(i); cnt[k]++;
+    }
+    if (!cnt[0] || !cnt[1]) return;
+    var c0 = { x: acc[0].x / cnt[0], y: acc[0].y / cnt[0], z: acc[0].z / cnt[0] };
+    var c1 = { x: acc[1].x / cnt[1], y: acc[1].y / cnt[1], z: acc[1].z / cnt[1] };
+
+    olhoUni = {
+      uCentro0: { value: new THREE.Vector2(c0.x, c0.y) },
+      uCentro1: { value: new THREE.Vector2(c1.x, c1.y) },
+      uOlhar: { value: new THREE.Vector2(0, 0) },
+      uRaio: { value: OLHO_RAIO },
+      uTrab: { value: 0 },
+      uTempo: { value: 0 },
+      uNivel: { value: 0 },
+      uSibilante: { value: 0 },
+      uPiscar: { value: 0 },
+      uPupila: { value: 0 },
+      uInvModelo: visaoUni.uInvModelo,
+      uPivCabecaV: cabecaUni.uPivCabecaV,
+      uRotCabecaV: cabecaUni.uRotCabecaV,
+      uPesoCabeca: cabecaUni.uPesoCabeca,
+      uRespiro: cabecaUni.uRespiro
+    };
+    malha.material = new THREE.ShaderMaterial({
+      uniforms: olhoUni,
+      vertexShader: OLHO_VERT,
+      fragmentShader: OLHO_FRAG
+    });
+
+    malha.updateMatrixWorld(true);
+    var p0 = new THREE.Vector3(c0.x, c0.y, c0.z).applyMatrix4(malha.matrixWorld);
+    var p1 = new THREE.Vector3(c1.x, c1.y, c1.z).applyMatrix4(malha.matrixWorld);
+    [p0, p1].forEach(function (p) {
+      var luz = new THREE.PointLight(0xa4e0ff, 0.42, 0.13, 2);
+      luz.position.set(p.x, p.y, p.z + 0.040);
+      palco.add(luz);
+      olhoLuzes.push(luz);
+      olhoLuzesBase.push(luz.position.clone());
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pele e rosto estilo Visão                                            */
+  /* ------------------------------------------------------------------ */
+  var gemaVisao = null;
+  var visaoUni = { uInvModelo: { value: new THREE.Matrix4() } };
+  cabecaUni.uInvModelo = visaoUni.uInvModelo;
+
+  var PELE_VISAO = {
+    face1:                  { hex: 0xe8e6f0, rough: 0.72, metal: 0.02, env: 0.28 },
+    top_head:               { hex: 0xe8e6f0, rough: 0.72, metal: 0.02, env: 0.28 },
+    skull__top:             { cor: [1.36, 1.23, 1.82], rough: 0.72, metal: 0.02, env: 0.28 },
+    skull_jaw:              { cor: [1.36, 1.23, 1.82], rough: 0.72, metal: 0.02, env: 0.28 },
+    back_head:              { cor: [1.23, 1.12, 1.62], rough: 0.68, metal: 0.02, env: 0.28 },
+    head_top_and_back_neck: { cor: [1.32, 1.17, 1.75], rough: 0.72, metal: 0.02, env: 0.28 },
+    neck:                   { cor: [1.35, 1.20, 1.80], rough: 0.72, metal: 0.02, env: 0.28 },
+    teath1:                 { cor: [1.28, 1.24, 1.28], rough: 0.34, metal: 0.02, env: 0.40 }
+  };
+
+  function texturaBrilhoVisao() {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    var cx = cv.getContext('2d');
+    var g = cx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.28, 'rgba(255,255,255,0.50)');
+    g.addColorStop(0.60, 'rgba(255,255,255,0.14)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.fillStyle = g; cx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function texturaFeixesVisao() {
+    var S = 256;
+    var cv = document.createElement('canvas'); cv.width = cv.height = S;
+    var cx = cv.getContext('2d');
+    cx.globalCompositeOperation = 'lighter';
+    var g = cx.createRadialGradient(128, 128, 2, 128, 128, 76);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.22, 'rgba(255,255,255,0.52)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.14)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.fillStyle = g; cx.fillRect(0, 0, S, S);
+    function raio(ang, comp, w, a) {
+      cx.save();
+      cx.translate(128, 128); cx.rotate(ang);
+      var lg = cx.createLinearGradient(0, 0, comp, 0);
+      lg.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+      lg.addColorStop(0.35, 'rgba(255,255,255,' + (a * 0.45) + ')');
+      lg.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.strokeStyle = lg; cx.lineCap = 'round';
+      cx.lineWidth = w * 2.6; cx.globalAlpha = 0.28;
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(comp, 0); cx.stroke();
+      cx.lineWidth = w; cx.globalAlpha = 1;
+      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(comp, 0); cx.stroke();
+      cx.restore();
+    }
+    function par(ang, comp, w, a) { raio(ang, comp, w, a); raio(ang + Math.PI, comp * 0.86, w, a * 0.8); }
+    par(-Math.PI / 2, 122, 3.2, 0.9);
+    par(0, 110, 2.8, 0.78);
+    par(Math.PI / 4, 62, 2.0, 0.5);
+    par(-Math.PI / 4, 70, 2.2, 0.58);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function criarGemaVisao(modelo) {
+    modelo.updateMatrixWorld(true);
+    var invMod = new THREE.Matrix4().copy(modelo.matrixWorld).invert();
+    var rc = new THREE.Raycaster();
+    var om = new THREE.Vector3(0, 0.266, 0.45).applyMatrix4(modelo.matrixWorld);
+    var dm = new THREE.Vector3(0, 0, -1).transformDirection(modelo.matrixWorld);
+    rc.set(om, dm);
+    var hits = rc.intersectObject(modelo, true), hit = null;
+    for (var i = 0; i < hits.length; i++) {
+      var h = hits[i];
+      if (h.object.isMesh && h.object.material && h.object.material.name === 'top_head' && h.face) { hit = h; break; }
+    }
+    if (!hit) return;
+    var ponto = hit.point.clone().applyMatrix4(invMod);
+    var normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).transformDirection(invMod).normalize();
+    if (normal.z < 0) normal.negate();
+
+    var grupo = new THREE.Group();
+    grupo.name = 'gemaVisao';
+    grupo.position.copy(ponto).addScaledVector(normal, -0.0008);
+    grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+
+    var geo = new THREE.OctahedronGeometry(1, 0);
+    var matAro = new THREE.MeshStandardMaterial({ color: 0x636c7e, metalness: 0.92, roughness: 0.34, envMapIntensity: 1.05, flatShading: true });
+    var aro = new THREE.Mesh(geo, matAro);
+    aro.scale.set(0.0104, 0.0168, 0.0018);
+    aro.position.z = 0.0009;
+    grupo.add(aro);
+
+    var matAro2 = new THREE.MeshStandardMaterial({ color: 0xd7dee9, metalness: 0.92, roughness: 0.18, envMapIntensity: 1.3, flatShading: true });
+    var aro2 = new THREE.Mesh(geo, matAro2);
+    aro2.scale.set(0.0086, 0.0143, 0.0026);
+    aro2.position.z = 0.0016;
+    grupo.add(aro2);
+
+    var geoLed = geo.clone();
+    if (geoLed.index) geoLed = geoLed.toNonIndexed();
+    var posLed = geoLed.attributes.position;
+    var coresLed = new Float32Array(posLed.count * 3);
+    var vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), vN = new THREE.Vector3();
+    for (var fi = 0; fi < posLed.count; fi += 3) {
+      vA.fromBufferAttribute(posLed, fi);
+      vB.fromBufferAttribute(posLed, fi + 1);
+      vC.fromBufferAttribute(posLed, fi + 2);
+      vN.subVectors(vB, vA).cross(vC.sub(vA)).normalize();
+      var kF = 0.55 + 0.45 * Math.min(1, Math.max(0, 0.5 + 0.42 * vN.x - 0.24 * vN.y + 0.56 * vN.z));
+      for (var fj = 0; fj < 3; fj++) {
+        coresLed[(fi + fj) * 3] = kF;
+        coresLed[(fi + fj) * 3 + 1] = kF;
+        coresLed[(fi + fj) * 3 + 2] = kF;
+      }
+    }
+    geoLed.setAttribute('color', new THREE.BufferAttribute(coresLed, 3));
+    var matLed = new THREE.MeshBasicMaterial({ color: 0x66c8ff, vertexColors: true, toneMapped: false });
+    var led = new THREE.Mesh(geoLed, matLed);
+    led.scale.set(0.0036, 0.0064, 0.0020);
+    led.position.z = 0.0031;
+    grupo.add(led);
+
+    var matVidro = new THREE.MeshPhysicalMaterial({
+      color: 0xa8d6ff, metalness: 0.0, roughness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 1.0,
+      envMapIntensity: 2.4, transparent: true, opacity: 0.27,
+      depthWrite: false, flatShading: true
+    });
+    var vidro = new THREE.Mesh(geo, matVidro);
+    vidro.scale.set(0.0062, 0.0108, 0.0042);
+    vidro.position.z = 0.0028;
+    grupo.add(vidro);
+
+    var sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texturaBrilhoVisao(), color: 0x7fc8ff, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.16
+    }));
+    sprite.scale.set(0.02, 0.02, 1);
+    sprite.position.z = 0.0085;
+    grupo.add(sprite);
+
+    var feixe = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texturaFeixesVisao(), color: 0x7fc8ff, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3
+    }));
+    feixe.scale.set(0.052, 0.052, 1);
+    feixe.position.set(0, 0.001, 0.0095);
+    grupo.add(feixe);
+
+    var luz = new THREE.PointLight(0x7fd8ff, 0.22, 0.16, 2);
+    luz.position.set(0, 0.002, 0.024);
+    grupo.add(luz);
+
+    modelo.add(grupo);
+    gemaVisao = { grupo: grupo, vidro: vidro, led: led, aro: aro, aro2: aro2, matVidro: matVidro, matLed: matLed, matAro: matAro, matAro2: matAro2,
+                  sprite: sprite, feixe: feixe, luz: luz, basePos: grupo.position.clone(), baseQuat: grupo.quaternion.clone() };
+  }
+
+  function tingirAcentos(modelo) {
+    var feitos = {};
+    modelo.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var m = o.material;
+      if (m.type === 'ShaderMaterial' || feitos[m.uuid]) return;
+      feitos[m.uuid] = 1;
+      ['map', 'emissiveMap'].forEach(function (k) {
+        var t = m[k];
+        if (!t || !t.image || typeof t.image.width !== 'number') return;
+        var cv = document.createElement('canvas');
+        cv.width = t.image.width; cv.height = t.image.height;
+        var cx = cv.getContext('2d');
+        cx.drawImage(t.image, 0, 0, cv.width, cv.height);
+        var d = cx.getImageData(0, 0, cv.width, cv.height);
+        var px = d.data, mudou = 0;
+        for (var i = 0; i < px.length; i += 4) {
+          var r = px[i], g = px[i + 1], b = px[i + 2];
+          if (Math.max(r, g, b) > 24 && r > g * 1.22 && r > b * 1.22) {
+            var lum = Math.min(1, (0.6 * r + 0.3 * g + 0.1 * b) / 255);
+            px[i]     = Math.min(255, 255 * lum * 0.80);
+            px[i + 1] = Math.min(255, 255 * lum * 0.85);
+            px[i + 2] = Math.min(255, 255 * lum * 0.96);
+            mudou++;
+          }
+        }
+        if (!mudou) return;
+        cx.putImageData(d, 0, 0);
+        var nt = new THREE.CanvasTexture(cv);
+        nt.flipY = t.flipY;
+        nt.wrapS = t.wrapS; nt.wrapT = t.wrapT;
+        nt.encoding = t.encoding;
+        nt.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        nt.needsUpdate = true;
+        m[k] = nt;
+      });
+      m.needsUpdate = true;
+    });
+  }
+
+  function ligarCabeca(modelo) {
+    var vistos = {};
+    modelo.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var m = o.material;
+      if (m.type === 'ShaderMaterial' || vistos[m.uuid]) return;
+      vistos[m.uuid] = 1;
+      if (gemaVisao && (m === gemaVisao.matAro || m === gemaVisao.matAro2 || m === gemaVisao.matVidro || m === gemaVisao.matLed)) return;
+      var anterior = m.onBeforeCompile;
+      m.onBeforeCompile = function (shader) {
+        if (anterior) anterior.call(this, shader);
+        shader.uniforms.uInvModelo = visaoUni.uInvModelo;
+        shader.uniforms.uPivCabecaV = cabecaUni.uPivCabecaV;
+        shader.uniforms.uRotCabecaV = cabecaUni.uRotCabecaV;
+        shader.uniforms.uPesoCabeca = cabecaUni.uPesoCabeca;
+        shader.uniforms.uRespiro = cabecaUni.uRespiro;
+        shader.vertexShader = shader.vertexShader
+          .replace('void main() {', CABECA_GLSL + '\nvoid main() {')
+          .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n  transformedNormal = normalize(mix(transformedNormal, uRotCabecaV * transformedNormal, pesoCabeca(position)));')
+          .replace('#include <project_vertex>', [
+            'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );',
+            'mvPosition.xyz = dobraCabeca( mvPosition.xyz, pesoCabeca( transformed ) );',
+            'gl_Position = projectionMatrix * mvPosition;'
+          ].join('\n'));
+      };
+      m.needsUpdate = true;
+    });
+  }
+
+  function prepararVisao(modelo) {
+    modelo.updateMatrixWorld(true);
+    visaoUni.uInvModelo.value.copy(modelo.matrixWorld).invert();
+    var vistos = {};
+    modelo.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var m = o.material;
+      if (m.type === 'ShaderMaterial' || vistos[m.uuid]) return;
+      vistos[m.uuid] = 1;
+      var p = PELE_VISAO[m.name];
+      if (!p) return;
+      if (p.hex !== undefined) {
+        m.map = null;
+        m.roughnessMap = null;
+        m.metalnessMap = null;
+        m.aoMap = null;
+        if (m.color) m.color.setHex(p.hex);
+      } else if (m.color) {
+        m.color.setRGB(p.cor[0], p.cor[1], p.cor[2]);
+      }
+      if ('roughness' in m) m.roughness = p.rough;
+      if ('metalness' in m) m.metalness = p.metal;
+      if ('envMapIntensity' in m) m.envMapIntensity = p.env;
+      if (m.emissive) m.emissive.setRGB(0, 0, 0);
+      if ('emissiveIntensity' in m) m.emissiveIntensity = 0;
+      m.needsUpdate = true;
+    });
+    tingirAcentos(modelo);
+    criarGemaVisao(modelo);
+    ligarCabeca(modelo);
+  }
+
+  function aoCarregarGltf(gltf) {
+    modelo = gltf.scene;
+    palco = new THREE.Group();
+    palco.add(modelo);
+    scene.add(palco);
+    modelo.updateMatrixWorld(true);
+
+    prepararMandibula(modelo);
+    enquadrar(modelo);
+    prepararOlhos(modelo);
+
+    var vistos = {};
+    modelo.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var m = o.material;
+      if (vistos[m.uuid]) return;
+      vistos[m.uuid] = 1;
+      var t = MAT_TUNE[m.name];
+      if (t) {
+        if ('metalness' in m) m.metalness = t.metal;
+        if ('roughness' in m) m.roughness = t.rough;
+        if ('emissiveIntensity' in m) m.emissiveIntensity = t.ei;
+        m.needsUpdate = true;
+      }
+      if (m.map) m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      if (m.emissiveMap) m.emissiveMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    });
+
+    prepararVisao(modelo);
+
+    pronto = true;
+    window.__roboPronto = true;
+    try { renderer.compile(scene, camera); } catch (e) {}   // pre-compila os shaders para a primeira exibicao nao travar
+    if (EMBED) { try { parent.postMessage({ __jarvis_holo_pronto: 1 }, '*'); } catch (e) {} }
+    elCarregando.classList.add('off');
+    setTimeout(function () { elCarregando.style.display = 'none'; }, 600);
+    // materializa o holograma ao terminar de carregar
+    if (holoLigado) { holoVal = 0; holoDir = 1; despertar.pendente = true; }
+  }
+
+  function falhaCarregar(err) {
+    console.error(err);
+    elCarregando.innerHTML = '<b>Não consegui carregar o rosto</b>verifique se robo_face.js está na mesma pasta (ou abra por http:// / dentro do JARVIS)';
+    toast('Falha ao carregar o rosto');
+  }
+
+  function carregar() {
+    var loader = new THREE.GLTFLoader();
+
+    if (typeof window.__ROBO_GLB_B64 === 'string' && window.__ROBO_GLB_B64.length) {
+      try {
+        var b64 = window.__ROBO_GLB_B64;
+        window.__ROBO_GLB_B64 = null;
+        elCarregando.querySelector('b').textContent = 'Montando rosto';
+        var bin = atob(b64);
+        b64 = null;
+        var n = bin.length;
+        var bytes = new Uint8Array(n);
+        for (var i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+        bin = null;
+        elBarra.style.width = '75%';
+        loader.parse(bytes.buffer, '', function (gltf) {
+          elBarra.style.width = '100%';
+          window.__roboFonte = 'embutido';
+          aoCarregarGltf(gltf);
+        }, falhaCarregar);
+        return;
+      } catch (e) {
+        console.warn('GLB embutido falhou, tentando robo_face.glb por http…', e);
+      }
+    }
+
+    loader.load(GLB_URL, function (gltf) {
+      window.__roboFonte = 'http';
+      aoCarregarGltf(gltf);
+    }, function (xhr) {
+      if (xhr && xhr.total) elBarra.style.width = Math.round((xhr.loaded / xhr.total) * 100) + '%';
+      else if (xhr && xhr.loaded) elBarra.style.width = '60%';
+    }, falhaCarregar);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Voz: microfone em duas bandas (vogais / sibilantes), simulação,      */
+  /* ponte JARVIS e detecção de picos de fala                             */
+  /* ------------------------------------------------------------------ */
+  var audioCtx = null, analyser = null, freqData = null, micStream = null, micOn = false;
+  var binLowIni = 1, binLowFim = 10, binHighIni = 36, binHighFim = 100;
+  var bMic = document.getElementById('bMic');
+  var bFala = document.getElementById('bFala');
+  var bGiro = document.getElementById('bGiro');
+  var bReset = document.getElementById('bReset');
+  var bTrab = document.getElementById('bTrab');
+  var bHolo = document.getElementById('bHolo');
+  var elAneis = document.getElementById('aneis');
+  var holoLigado = !EMBED, holoVal = 0.0, holoDir = 1.0;   // embutido: nasce desligado e o Jarvis liga por postMessage (power)
+  var musAlvo = 0, musGraveAlvo = 0, musAtivo = false, musEm = 0;
+  var musEnv = 0, musBeat = 0;
+  var despertar = { ativo: false, pendente: false, t0: 0, dur: 2.9, piscou: false };
+  var despLuz = 1.0, despBoca = 0.0, despLid = 0.0;
+
+  function definirLigado(v) {
+    var novo = !!v;
+    if (novo === holoLigado) return;
+    holoLigado = novo;
+    limpo = false;
+    holoDir = novo ? 1.0 : -1.0;
+    if (novo) {
+      despertar.pendente = true;
+      despertar.ativo = false;
+      despertar.piscou = false;
+      cabPitch = -0.065;
+      cabYaw = -0.045;
+      cabRoll = 0.028;
+      olhoOlharX = -0.18;
+      olhoOlharY = -0.08;
+      olharDilata = 0.08;
+      olharDilataPulso = 0.15;
+    } else {
+      despertar.pendente = false;
+      despertar.ativo = false;
+      despLuz = 1.0;
+      despBoca = 0.0;
+      despLid = 0.0;
+    }
+    bHolo.classList.toggle('on', novo);
+    bHolo.textContent = novo ? 'Desligar' : 'Ligar';
+    elAneis.style.opacity = novo ? '1' : '0';
+  }
+  bHolo.addEventListener('click', function () { definirLigado(!holoLigado); });
+
+  function definirTrabalho(v) {
+    var novo = !!v;
+    if (novo !== trabalhando) {
+      trabalhando = novo;
+      if (olharAtivo) { olharAte = 0; olharDilataPulso = Math.max(olharDilataPulso, 0.8); }
+    }
+    bTrab.classList.toggle('on', trabalhando);
+  }
+  bTrab.addEventListener('click', function () { definirTrabalho(!trabalhando); });
+
+  var simFala = false, simInicio = true;
+  var silT0 = 0, silDur = 0.16, silAmp = 0, silProx = 0, silRest = 0, silPalavras = 0;
+  bFala.addEventListener('click', function () {
+    simFala = !simFala;
+    bFala.classList.toggle('on', simFala);
+    if (simFala) { silProx = 0; silRest = 0; silPalavras = 0; simInicio = true; }
+  });
+
+  bMic.addEventListener('click', async function () {
+    if (micOn) {
+      micOn = false;
+      bMic.classList.remove('on');
+      if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; }
+      analyser = null; freqData = null;
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      var src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.65;
+      src.connect(analyser);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+
+      // calcula os bins dinamicamente pela taxa de amostragem do microfone
+      var hzPorBin = audioCtx.sampleRate / analyser.fftSize;
+      binLowIni = Math.max(1, Math.floor(120 / hzPorBin));
+      binLowFim = Math.min(freqData.length - 1, Math.ceil(950 / hzPorBin));
+      binHighIni = Math.max(binLowFim + 1, Math.floor(3500 / hzPorBin));
+      binHighFim = Math.min(freqData.length - 1, Math.ceil(9500 / hzPorBin));
+
+      micOn = true;
+      bMic.classList.add('on');
+      toast('Microfone ligado — vogais abrem a boca, sibilantes dão brilho.');
+    } catch (err) {
+      toast('Não consegui abrir o microfone.');
+    }
+  });
+
+  bGiro.addEventListener('click', function () {
+    controls.autoRotate = !controls.autoRotate;
+    bGiro.classList.toggle('on', controls.autoRotate);
+  });
+
+  bReset.addEventListener('click', function () {
+    if (poseInicial) {
+      camera.position.copy(poseInicial.pos);
+      controls.target.copy(poseInicial.alvo);
+      controls.update();
+    }
+  });
+
+  var extNivel = 0, extEm = 0;
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (EMBED && e.source !== parent) return;
+    if (d.__jarvis === 1 && d.cmd === 'level' && typeof d.v === 'number') {
+      extNivel = Math.max(0, Math.min(1, d.v));
+      extEm = performance.now();
+    } else if (d.__jarvis === 1 && d.cmd === 'state') {
+      definirTrabalho(d.v === 'executing');
+    } else if (d.__jarvis === 1 && d.cmd === 'power') {
+      definirLigado(!!d.v);
+    } else if (d.__jarvis === 1 && d.cmd === 'musica' && d.v) {
+      musAtivo = !!d.v.ativo;
+      musAlvo = Math.max(0, Math.min(1, Number(d.v.nivel) || 0));
+      musGraveAlvo = Math.max(0, Math.min(1, Number(d.v.grave) || 0));
+      musEm = performance.now();
+    } else if (d.__jarvis === 1 && d.cmd === 'coberto') {
+      coberto = !!d.v;   // outra janela por cima: pausa o desenho
+    }
+  });
+
+  function nivelJarvis() {
+    var v = 0;
+    try {
+      if (typeof window.nivelFala === 'function') v = Number(window.nivelFala()) || 0;
+      else if (typeof window.nivelFala === 'number') v = window.nivelFala;
+    } catch (e) {}
+    if (performance.now() - extEm < 600) v = Math.max(v, extNivel);
+    else extNivel *= 0.92;
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function nivelSimulado(t) {
+    if (!simFala) return 0;
+    if (t >= silProx) {
+      var folga, dur;
+      if (silRest > 0) {
+        silRest--;
+        folga = 0.008 + Math.random() * 0.030;
+      } else if (silPalavras > 0) {
+        silPalavras--;
+        silRest = 1 + Math.floor(Math.random() * 4);
+        folga = 0.05 + Math.random() * 0.10;
+      } else {
+        silPalavras = 2 + Math.floor(Math.random() * 3);
+        silRest = 1 + Math.floor(Math.random() * 4);
+        folga = simInicio ? 0.06 : 0.38 + Math.random() * 0.42;
+        simInicio = false;
+      }
+      var r = Math.random();
+      if (r < 0.12) { silAmp = 0.05 + Math.random() * 0.08; dur = 0.06 + Math.random() * 0.06; }
+      else if (r < 0.40) { silAmp = 0.78 + Math.random() * 0.22; dur = 0.14 + Math.random() * 0.09; }
+      else { silAmp = 0.30 + Math.random() * 0.38; dur = 0.10 + Math.random() * 0.10; }
+      silDur = dur;
+      silT0 = t + folga;
+      silProx = silT0 + silDur;
+    }
+    var u = (t - silT0) / silDur;
+    if (u <= 0 || u >= 1) return 0;
+    return silAmp * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.9);
+  }
+
+  var nivelBoca = 0;      // 0..1 suavizado (graves/vogais -> mandíbula)
+  var micEnv = 0;         // envelope de graves/médios-baixos do microfone
+  var micSibEnv = 0;      // envelope de agudos/sibilantes (S, F, T)
+  var sibilancia = 0;     // 0..1 suavizado (brilho sutil dos olhos/gema)
+  var abertura = 0;       // 0..1 com curva de rigidez do maxilar
+  var mediaFala = 0;      // média lenta para detectar picos de ênfase
+  var falaPico = 0;       // 0..1 picos de fala (sobrancelha/testa sutil via pitch + uRespiro)
+
+  function atualizarVoz(dt, t) {
+    var alvo = 0;
+    var alvoSib = 0;
+
+    // 1) microfone por bandas de frequência (getByteFrequencyData)
+    if (micOn && analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+
+      var somaLow = 0, cntLow = 0;
+      for (var i = binLowIni; i <= binLowFim; i++) { somaLow += freqData[i]; cntLow++; }
+      var energiaLow = cntLow > 0 ? (somaLow / (cntLow * 255)) : 0;
+
+      var somaHigh = 0, cntHigh = 0;
+      for (var j = binHighIni; j <= binHighFim; j++) { somaHigh += freqData[j]; cntHigh++; }
+      var energiaHigh = cntHigh > 0 ? (somaHigh / (cntHigh * 255)) : 0;
+
+      // vogais (graves/médios-baixos) -> abertura da mandíbula
+      var gLow = Math.min(1, Math.max(0, (energiaLow - 0.08) / 0.48));
+      var mLow = Math.pow(gLow, 0.95);
+      micEnv += (mLow - micEnv) * (1 - Math.exp(-dt * (mLow > micEnv ? 34 : 22)));
+      alvo = Math.max(alvo, micEnv);
+
+      // sibilantes (S, F, T) -> variação sutil no brilho dos olhos/gema, boca mais fechada
+      var gHigh = Math.min(1, Math.max(0, (energiaHigh - 0.06) / 0.34));
+      var mHigh = Math.pow(gHigh, 0.85);
+      micSibEnv += (mHigh - micSibEnv) * (1 - Math.exp(-dt * (mHigh > micSibEnv ? 38 : 16)));
+      alvoSib = Math.max(alvoSib, micSibEnv);
+    } else {
+      micEnv += (0 - micEnv) * (1 - Math.exp(-dt * 12));
+      micSibEnv += (0 - micSibEnv) * (1 - Math.exp(-dt * 12));
+    }
+
+    // 2) voz do JARVIS (postMessage) ou window.nivelFala
+    var ext = nivelJarvis();
+    if (ext > 0.04) {
+      var ge = Math.min(1, (ext - 0.04) / 0.70);
+      var abre = Math.pow(ge, 0.9);
+      abre *= 0.93 + 0.07 * Math.sin(t * 8.7 + 1.3) * Math.sin(t * 4.9);
+      alvo = Math.max(alvo, abre);
+      alvoSib = Math.max(alvoSib, abre * 0.25 * (0.5 + 0.5 * Math.sin(t * 14.3)));
+    }
+
+    // 3) fala simulada
+    if (simFala) {
+      var sim = nivelSimulado(t);
+      alvo = Math.max(alvo, sim);
+      // pequenas variações sibilantes nas sílabas simuladas mais curtas
+      if (sim > 0.04 && silAmp < 0.45) alvoSib = Math.max(alvoSib, 0.35 + sim * 0.4);
+    }
+
+    var k = 1 - Math.exp(-dt * (alvo > nivelBoca ? 28 : 17));
+    nivelBoca += (alvo - nivelBoca) * k;
+    if (nivelBoca < 0.0015) nivelBoca = 0;
+
+    var kSib = 1 - Math.exp(-dt * (alvoSib > sibilancia ? 32 : 14));
+    sibilancia += (alvoSib - sibilancia) * kSib;
+    if (sibilancia < 0.0015) sibilancia = 0;
+
+    // picos de fala: alimenta leve pitch + uRespiro nos olhos/testa
+    mediaFala += (nivelBoca - mediaFala) * (1 - Math.exp(-dt * 3.0));
+    var picoAlvo = Math.min(1, Math.max(0, (nivelBoca - mediaFala) * 2.8 + Math.max(0, nivelBoca - 0.45) * 0.9));
+    falaPico += (picoAlvo - falaPico) * (1 - Math.exp(-dt * (picoAlvo > falaPico ? 14 : 6)));
+
+    abertura = Math.max(Math.pow(nivelBoca, 1.4), nivelBoca < 0.05 ? despBoca : 0);
+    aplicarMandibula(abertura);
+    return nivelBoca;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Vida: o rosto observa o ambiente                                     */
+  /* ------------------------------------------------------------------ */
+  var OLHO_OLHAR = 3.2;
+  var VIDA_MAX_YAW = 0.095;
+  var VIDA_MAX_PITCH = 0.045;
+  var VIDA_MAX_ROLL = 0.022;
+  var olharAtivo = false, olharInic = 0;
+  var olharTipo = 'usuario';
+  var olharAte = 0, olharProxMicro = 0, olharMicroX = 0, olharMicroY = 0;
+  var alvoYaw = 0, alvoPitch = 0;
+  var jitYaw = 0, jitPitch = 0;
+  var olharEventoYaw = 0, olharEventoPitch = 0, olharEventoAte = 0;
+  var olhoOlharX = 0, olhoOlharY = 0;
+  var cabYaw = 0, cabPitch = 0, cabRoll = 0;
+  var cabAlvoYaw = 0, cabAlvoPitch = 0, cabAlvoRoll = 0;
+  var cabAplicado = { yaw: 0, pitch: 0, roll: 0, respiro: 0 };
+  var curioTilt = 0;
+  var olharDilata = 0, olharDilataPulso = 0;
+  var piscarFase = 0, piscarIni = 0, piscarDur = 0.2, piscarVal = 0, piscarProx = 0, piscarDupla = false;
+  var ponteiroPressionado = false, ponteiroGatilho = 0, ponteiroUltX = 0, ponteiroUltY = 0;
+  var vidaEstado = {
+    tipo: 'usuario', nivel: 0, yaw: 0, pitch: 0, roll: 0,
+    alvoYaw: 0, alvoPitch: 0, alvoRoll: 0, olhoX: 0, olhoY: 0, olharAlvoY: 0, olharAlvoP: 0
+  };
+
+  var _eulCab = new THREE.Euler(0, 0, 0, 'YXZ');
+  var _rotCab4 = new THREE.Matrix4();
+  var _rotCab3 = new THREE.Matrix3();
+  var _rotCabV = new THREE.Matrix3();
+  var _vMat = new THREE.Matrix3(), _vMatT = new THREE.Matrix3();
+  var _qCab = new THREE.Quaternion();
+  var _pivW = new THREE.Vector3(), _vCab = new THREE.Vector3();
+
+  function direcaoParaUsuario() {
+    var dx = camera.position.x - palco.position.x;
+    var dy = camera.position.y - (palco.position.y + 0.055);
+    var dz = camera.position.z - (palco.position.z + 0.08);
+    if (dz < 0.18) dz = 0.18;
+    var yaw = Math.atan2(dx, dz);
+    var pitch = Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
+    return [
+      Math.max(-0.32, Math.min(0.32, yaw + jitYaw)),
+      Math.max(-0.20, Math.min(0.22, pitch + jitPitch))
+    ];
+  }
+
+  function olharParaPonto(P, ate) {
+    if (!palco) return;
+    var dx = P.x - palco.position.x;
+    var dy = P.y - (palco.position.y + 0.055);
+    var dz = P.z - (palco.position.z + 0.08);
+    olharTipo = 'evento';
+    olharEventoYaw = Math.max(-0.26, Math.min(0.26, Math.atan2(dx, dz)));
+    olharEventoPitch = Math.max(-0.14, Math.min(0.15, Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+    olharEventoAte = ate;
+    olharAte = ate;
+    olharDilataPulso = 1;
+  }
+
+  function agendarPiscada(quando, dupla) {
+    piscarFase = 0;
+    piscarProx = quando;
+    piscarDupla = !!dupla;
+  }
+
+  function escolherAlvoOlhar(agora, nivel) {
+    if (agora < olharEventoAte) {
+      olharTipo = 'evento';
+      olharAte = olharEventoAte;
+      return;
+    }
+    if (nivel > 0.05) {
+      olharTipo = 'usuario';
+      jitYaw = (Math.random() - 0.5) * 0.06;
+      jitPitch = (Math.random() - 0.5) * 0.04;
+      curioTilt = (Math.random() - 0.5) * 0.025;
+      olharAte = agora + 1400 + Math.random() * 1300;
+      olharDilataPulso = Math.max(olharDilataPulso, 0.8);
+      return;
+    }
+    if (trabalhando) {
+      if (Math.random() < 0.55) {
+        olharTipo = 'usuario';
+        jitYaw = (Math.random() - 0.5) * 0.08;
+        jitPitch = -0.04 - Math.random() * 0.06;
+        curioTilt = (Math.random() - 0.5) * 0.035;
+        olharAte = agora + 1400 + Math.random() * 1300;
+      } else {
+        olharTipo = 'ambiente';
+        alvoYaw = (Math.random() * 2 - 1) * 0.16;
+        alvoPitch = -0.15 + Math.random() * 0.08;
+        curioTilt = (Math.random() - 0.5) * 0.04;
+        olharAte = agora + 1100 + Math.random() * 1200;
+      }
+      return;
+    }
+    if (Math.random() < 0.46) {
+      olharTipo = 'usuario';
+      jitYaw = (Math.random() - 0.5) * 0.07;
+      jitPitch = (Math.random() - 0.5) * 0.045;
+      curioTilt = (Math.random() - 0.5) * 0.022;
+      olharAte = agora + 1900 + Math.random() * 1900;
+    } else {
+      olharTipo = 'ambiente';
+      alvoYaw = (Math.random() * 2 - 1) * 0.24;
+      alvoPitch = -0.07 + Math.random() * 0.17;
+      curioTilt = (Math.random() - 0.5) * 0.045;
+      olharAte = agora + 1100 + Math.random() * 1500;
+    }
+    olharDilataPulso = Math.max(olharDilataPulso, 0.55);
+    if (piscarFase === 0 && Math.random() < 0.22) agendarPiscada(agora + 40 + Math.random() * 100, false);
+  }
+
+  function atualizarOlhar(dt, t, nivel, agora) {
+    if (!palco || !olhoUni) return;
+    if (!olharInic) {
+      olharInic = agora;
+      olharAte = agora + 2100;
+      olharTipo = 'usuario';
+      jitYaw = 0; jitPitch = 0;
+      piscarProx = agora + 2200 + Math.random() * 1800;
+      olharAtivo = true;
+    }
+
+    if (agora >= olharAte) escolherAlvoOlhar(agora, nivel);
+    if (despertar.ativo && (t - despertar.t0) < despertar.dur * 0.78) {
+      olharTipo = 'usuario';
+      jitYaw = 0; jitPitch = 0;
+      olharAte = Math.max(olharAte, agora + 300);
+    }
+
+    var yaw, pitch;
+    if (olharTipo === 'evento') {
+      yaw = olharEventoYaw; pitch = olharEventoPitch;
+      if (agora >= olharEventoAte) olharAte = 0;
+    } else if (olharTipo === 'usuario') {
+      var d = direcaoParaUsuario();
+      yaw = d[0]; pitch = d[1];
+    } else {
+      yaw = alvoYaw; pitch = alvoPitch;
+    }
+
+    if (!isFinite(yaw)) yaw = 0;
+    if (!isFinite(pitch)) pitch = 0;
+    if (!isFinite(cabYaw)) cabYaw = 0;
+    if (!isFinite(cabPitch)) cabPitch = 0;
+    if (!isFinite(cabRoll)) cabRoll = 0;
+    if (!isFinite(olhoOlharX)) olhoOlharX = 0;
+    if (!isFinite(olhoOlharY)) olhoOlharY = 0;   // protecao: um valor invalido nao pode apagar os olhos para sempre
+
+    if (agora >= olharProxMicro) {
+      olharProxMicro = agora + (trabalhando ? (170 + Math.random() * 260) : (360 + Math.random() * 560));
+      var amp = trabalhando ? (0.028 + 0.035 * Math.random()) : (0.016 + 0.020 * Math.random());
+      olharMicroX = (Math.random() * 2 - 1) * amp;
+      olharMicroY = (Math.random() * 2 - 1) * amp * 0.75;
+    }
+
+    var fala = Math.min(1, nivel * 1.5);
+    var alvoCY = Math.max(-VIDA_MAX_YAW, Math.min(VIDA_MAX_YAW, yaw * 0.42));
+    var alvoCP = Math.max(-VIDA_MAX_PITCH, Math.min(VIDA_MAX_PITCH + 0.01, pitch * 0.40));
+    if (fala > 0 || falaPico > 0.01) {
+      alvoCY += 0.005 * fala * Math.sin(t * 1.35 + 0.6);
+      alvoCP += -0.003 + 0.010 * fala * Math.sin(t * 2.2) + 0.005 * falaPico;   // leve elevação sutil nos picos de fala
+      alvoCP = Math.max(-0.060, Math.min(0.066, alvoCP));
+      alvoCY = Math.max(-VIDA_MAX_YAW, Math.min(VIDA_MAX_YAW, alvoCY));
+    }
+    var alvoCR = Math.max(-VIDA_MAX_ROLL, Math.min(VIDA_MAX_ROLL, curioTilt * 0.5 - alvoCY * 0.10));
+    cabAlvoYaw = alvoCY; cabAlvoPitch = alvoCP; cabAlvoRoll = alvoCR;
+    cabYaw += (alvoCY - cabYaw) * (1 - Math.exp(-dt * 1.15));
+    cabPitch += (alvoCP - cabPitch) * (1 - Math.exp(-dt * 1.15));
+    cabRoll += (alvoCR - cabRoll) * (1 - Math.exp(-dt * 0.85));
+
+    var yawAplic = cabYaw + 0.0032 * Math.sin(t * 0.33 + 0.4) + 0.0018 * Math.sin(t * 0.57 + 2.1);
+    var pitchAplic = cabPitch + 0.0030 * Math.sin(t * 1.12 - 0.3) + 0.0018 * Math.sin(t * 0.41);
+    var rollAplic = cabRoll + 0.0035 * Math.sin(t * 0.39 + 1.0) + 0.0016 * Math.sin(t * 0.63);
+    cabAplicado.yaw = yawAplic; cabAplicado.pitch = pitchAplic; cabAplicado.roll = rollAplic;
+    // deslocamento vertical da cabeça na fala limitado para não parecer robótico (máx. 0.0010)
+    var respiroFala = Math.min(0.0010, 0.00055 * fala + 0.00045 * falaPico);
+    cabAplicado.respiro = 0.0008 * Math.sin(t * 1.12) + respiroFala;
+
+    var alvoOX = (yaw - yawAplic) * OLHO_OLHAR + olharMicroX;
+    var alvoOY = (pitch - pitchAplic) * OLHO_OLHAR + olharMicroY;
+    if (despertar.ativo) {
+      var duO = Math.max(0, Math.min(1, (t - despertar.t0) / despertar.dur));
+      if (duO > 0.30 && duO < 0.82) {
+        var sw = (duO - 0.30) / 0.52;
+        alvoOX += Math.sin(sw * Math.PI * 2.0) * 0.14 * (1.0 - sstep(0.62, 0.82, duO));
+      }
+    }
+    alvoOX = Math.max(-0.42, Math.min(0.42, alvoOX));
+    alvoOY = Math.max(-0.24, Math.min(0.26, alvoOY));
+    var kO = 1 - Math.exp(-dt * 24);
+    olhoOlharX += (alvoOX - olhoOlharX) * kO;
+    olhoOlharY += (alvoOY - olhoOlharY) * kO;
+
+    olharDilataPulso *= Math.exp(-dt * 1.6);
+    var alvoDil = 0.14 + 0.22 * Math.min(1, nivel * 1.4) + 0.55 * Math.min(1, olharDilataPulso) + 0.12 * falaPico;
+    olharDilata += (alvoDil - olharDilata) * (1 - Math.exp(-dt * 4.2));
+
+    if (piscarFase === 0) {
+      if (agora >= piscarProx) {
+        piscarFase = 1;
+        piscarIni = agora;
+        piscarDur = (piscarDupla ? 0.13 : 0.17) + Math.random() * 0.05;
+        piscarVal = 0;
+      }
+    } else {
+      var u = (agora - piscarIni) / 1000 / piscarDur;
+      if (u >= 1) {
+        piscarVal = 0; piscarFase = 0;
+        if (piscarDupla) {
+          piscarDupla = false;
+          piscarProx = agora + 70 + Math.random() * 50;
+        } else if (Math.random() < 0.15) {
+          piscarDupla = true;
+          piscarProx = agora + 80 + Math.random() * 60;
+        } else {
+          piscarProx = agora + 2400 + Math.random() * 3400;
+        }
+      } else {
+        var fecha = 0.36, segura = 0.14;
+        if (u < fecha) { var x1 = u / fecha; piscarVal = x1 * x1 * (3 - 2 * x1); }
+        else if (u < fecha + segura) piscarVal = 1;
+        else { var y1 = (u - fecha - segura) / (1 - fecha - segura); piscarVal = 1 - y1 * y1 * (3 - 2 * y1); }
+      }
+    }
+
+    olhoUni.uOlhar.value.set(olhoOlharX, olhoOlharY);
+    var focoLid = olhoTrab * (0.24 + 0.040 * Math.sin(t * 1.65));
+    olhoUni.uPiscar.value = Math.max(focoLid, piscarVal, despLid);
+    olhoUni.uPupila.value = olharDilata;
+
+    vidaEstado.tipo = olharTipo; vidaEstado.nivel = nivel;
+    vidaEstado.yaw = yawAplic; vidaEstado.pitch = pitchAplic; vidaEstado.roll = rollAplic;
+    vidaEstado.alvoYaw = cabAlvoYaw; vidaEstado.alvoPitch = cabAlvoPitch; vidaEstado.alvoRoll = cabAlvoRoll;
+    vidaEstado.olhoX = olhoOlharX; vidaEstado.olhoY = olhoOlharY;
+    vidaEstado.olharAlvoY = yaw; vidaEstado.olharAlvoP = pitch;
+  }
+
+  function aplicarCabeca(forca) {
+    if (!modelo || !palco) return;
+    var a = forca || cabAplicado;
+    var yaw = a.yaw || 0, pitch = a.pitch || 0, roll = a.roll || 0;
+    var respiro = a.respiro || 0;
+    _eulCab.set(-pitch, yaw, roll, 'YXZ');
+    _rotCab4.makeRotationFromEuler(_eulCab);
+    _rotCab3.setFromMatrix4(_rotCab4);
+    _qCab.setFromRotationMatrix(_rotCab4);
+
+    _pivW.copy(PIVO_CABECA).applyMatrix4(modelo.matrixWorld);
+    camera.updateMatrixWorld();
+    var invCam = camera.matrixWorldInverse;
+    cabecaUni.uPivCabecaV.value.copy(_pivW).applyMatrix4(invCam);
+    _vMat.setFromMatrix4(invCam);
+    _vMatT.copy(_vMat).transpose();
+    _rotCabV.copy(_rotCab3).premultiply(_vMat).multiply(_vMatT);
+    cabecaUni.uRotCabecaV.value.copy(_rotCabV);
+    cabecaUni.uRespiro.value = respiro;
+
+    if (gemaVisao) {
+      gemaVisao.grupo.position.copy(gemaVisao.basePos).sub(PIVO_CABECA).applyMatrix3(_rotCab3).add(PIVO_CABECA);
+      gemaVisao.grupo.position.y += respiro;
+      gemaVisao.grupo.quaternion.copy(_qCab).multiply(gemaVisao.baseQuat);
+    }
+    for (var i = 0; i < olhoLuzes.length; i++) {
+      _vCab.copy(olhoLuzesBase[i]).sub(_pivW).applyMatrix3(_rotCab3).add(_pivW);
+      _vCab.y += respiro;
+      olhoLuzes[i].position.copy(_vCab);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Mouse                                                                */
+  /* ------------------------------------------------------------------ */
+  var mouseX = 0, mouseY = 0;
+  window.addEventListener('pointermove', function (e) {
+    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+    document.getElementById('hint').classList.add('some');
+    if (olharAtivo && !ponteiroPressionado) {
+      var agora = performance.now();
+      if (agora - ponteiroGatilho > 1500) {
+        var dx = mouseX - ponteiroUltX, dy = mouseY - ponteiroUltY;
+        if (dx * dx + dy * dy > 0.012) {
+          ponteiroGatilho = agora; ponteiroUltX = mouseX; ponteiroUltY = mouseY;
+          var cabeca = new THREE.Vector3(palco.position.x, palco.position.y + 0.055, palco.position.z + 0.08);
+          var ateCabeca = cabeca.clone().sub(camera.position);
+          var dist = Math.max(0.25, ateCabeca.length());
+          var dirCentro = ateCabeca.normalize();
+          var dirCursor = new THREE.Vector3(mouseX, -mouseY, 0.5).unproject(camera).sub(camera.position).normalize();
+          var desvio = dirCursor.sub(dirCentro);
+          var pt = camera.position.clone().addScaledVector(desvio, dist * 1.7);
+          olharParaPonto(pt, agora + 850 + Math.random() * 650);
+        }
+      }
+    }
+  }, { passive: true });
+  window.addEventListener('pointerdown', function () { ponteiroPressionado = true; }, { passive: true });
+  window.addEventListener('pointerup', function () { ponteiroPressionado = false; ponteiroUltX = mouseX; ponteiroUltY = mouseY; }, { passive: true });
+  window.addEventListener('pointercancel', function () { ponteiroPressionado = false; }, { passive: true });
+
+  /* ------------------------------------------------------------------ */
+  /* Loop                                                                 */
+  /* ------------------------------------------------------------------ */
+  var clock = new THREE.Clock();
+
+  var QUADRO_MS = 1000 / 60, proxQuadro = 0;   // limita a 60 quadros por segundo (poupa a placa integrada)
+  function animate() {
+    requestAnimationFrame(animate);
+    var agoraMs = performance.now();
+    if (agoraMs < proxQuadro - 1) return;
+    proxQuadro = (agoraMs - proxQuadro > QUADRO_MS * 3) ? agoraMs + QUADRO_MS : proxQuadro + QUADRO_MS;
+    // holograma desligado (e ja limpo) ou janela coberta: nao desenha nada
+    if (coberto || (pronto && !holoLigado && holoVal <= 0 && limpo)) { clock.getDelta(); return; }
+    var dt = Math.min(0.05, clock.getDelta());
+    var t = clock.elapsedTime;
+    var agora = performance.now();
+
+    if (despertar.pendente) {
+      despertar.pendente = false;
+      despertar.ativo = true;
+      despertar.t0 = t;
+      despertar.piscou = false;
+    }
+
+    var musVivo = musAtivo && (agora - musEm < 450);
+    var alvoMus = musVivo ? musAlvo : 0;
+    var alvoBeat = musVivo ? musGraveAlvo : 0;
+    musEnv += (alvoMus - musEnv) * (1 - Math.exp(-dt * (alvoMus > musEnv ? 16 : 6)));
+    musBeat += (alvoBeat - musBeat) * (1 - Math.exp(-dt * (alvoBeat > musBeat ? 18 : 7)));
+    if (musEnv < 0.002) musEnv = 0;
+    if (musBeat < 0.002) musBeat = 0;
+
+    despLuz = 1.0; despLid = 0.0; despBoca = 0.0;
+    if (despertar.ativo) {
+      var du = (t - despertar.t0) / despertar.dur;
+      if (du >= 1.0) {
+        despertar.ativo = false;
+      } else {
+        despLid = 0.92 * (1.0 - sstep(0.16, 0.56, du));
+        despLuz = 0.30 + 0.70 * sstep(0.12, 0.76, du);
+        despBoca = Math.sin(sstep(0.50, 0.80, du) * Math.PI) * 0.030;
+        if (!despertar.piscou && du >= 0.65) {
+          despertar.piscou = true;
+          if (piscarFase === 0) agendarPiscada(agora + 40, false);
+          olharDilataPulso = 1.0;
+        }
+      }
+    }
+
+    controls.update();
+    camera.updateMatrixWorld();
+
+    var nivel = atualizarVoz(dt, t);
+
+    if (modelo) visaoUni.uInvModelo.value.copy(modelo.matrixWorld).invert();
+    if (palco) {
+      atualizarOlhar(dt, t, nivel, agora);
+      aplicarCabeca();
+    }
+
+    olhoTrab += ((trabalhando ? 1 : 0) - olhoTrab) * (1 - Math.exp(-dt * 6));
+    if (olhoUni) {
+      olhoUni.uTrab.value = olhoTrab;
+      olhoUni.uTempo.value = t;
+      olhoUni.uNivel.value = Math.max(nivel, musEnv * 0.32);
+      olhoUni.uSibilante.value = Math.max(sibilancia, musBeat * 0.55);
+    }
+    if (olhoLuzes.length) {
+      var b1L = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 - 1.57), 2.2);
+      var b2L = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 - 0.45), 5.5) * 0.40;
+      var pulsoOlho = 0.84 + 0.26 * Math.min(1.2, b1L + b2L);
+      var tr = olhoTrab;
+      for (var li = 0; li < olhoLuzes.length; li++) {
+        var L = olhoLuzes[li];
+        L.color.setRGB(0.64 + (1.00 - 0.64) * tr, 0.89 + (0.78 - 0.89) * tr, 1.00 + (0.36 - 1.00) * tr);
+        L.intensity = ((0.52 + nivel * 0.42 + sibilancia * 0.24) * (1 - tr) + (1.05 * pulsoOlho + nivel * 0.45 + sibilancia * 0.20) * tr + musBeat * 0.35) * despLuz;
+      }
+    }
+
+    if (gemaVisao) {
+      var trG = olhoTrab;
+      var pulsoG = 0.5 + 0.5 * Math.sin(t * 1.7);
+      // respiração orgânica de pensamento no cristal (pulso duplo suave, cristal 100% parado)
+      var b1 = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 - 1.57), 2.4);
+      var b2 = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 - 0.45), 6.0) * 0.38;
+      var pulsoPensar = Math.min(1.2, b1 + b2);
+      var resp = ((0.88 + 0.16 * pulsoG) * (1 - trG) + (0.95 + 0.52 * pulsoPensar) * trG + sibilancia * 0.20 + musBeat * 0.45) * despLuz;
+      gemaVisao.matLed.color.setRGB(
+        (0.14 + (1.00 - 0.14) * trG) * resp,
+        (0.60 + (0.74 - 0.60) * trG) * resp,
+        (1.00 + (0.20 - 1.00) * trG) * resp
+      );
+      gemaVisao.matVidro.color.setRGB(
+        0.66 + (0.98 - 0.66) * trG,
+        0.84 + (0.86 - 0.84) * trG,
+        1.00 + (0.62 - 1.00) * trG
+      );
+      gemaVisao.matVidro.emissive.setRGB(
+        (0.14 + (1.00 - 0.14) * trG) * 0.26 * resp,
+        (0.60 + (0.72 - 0.60) * trG) * 0.26 * resp,
+        (1.00 + (0.18 - 1.00) * trG) * 0.26 * resp
+      );
+      var cr = 0.50 + (1.00 - 0.50) * trG;
+      var cg = 0.78 + (0.74 - 0.78) * trG;
+      var cb = 1.00 + (0.26 - 1.00) * trG;
+      gemaVisao.sprite.material.color.setRGB(cr, cg, cb);
+      gemaVisao.sprite.material.opacity = ((0.16 + 0.06 * pulsoG + sibilancia * 0.08) * (1 - trG) + (0.28 + 0.22 * pulsoPensar + sibilancia * 0.10) * trG + musBeat * 0.14) * despLuz;
+      gemaVisao.feixe.material.color.setRGB(cr, cg, cb);
+      gemaVisao.feixe.material.opacity = ((0.22 + 0.08 * pulsoG + sibilancia * 0.08) * (1 - trG) + (0.36 + 0.28 * pulsoPensar + sibilancia * 0.10) * trG + musBeat * 0.18) * despLuz;
+      gemaVisao.luz.color.setRGB(
+        0.55 + (1.00 - 0.55) * trG,
+        0.82 + (0.76 - 0.82) * trG,
+        1.00 + (0.32 - 1.00) * trG
+      );
+      gemaVisao.luz.intensity = ((0.22 + 0.08 * pulsoG + sibilancia * 0.10) * (1 - trG) + (0.42 + 0.24 * pulsoPensar + sibilancia * 0.14) * trG + musBeat * 0.16) * despLuz;
+    }
+
+    if ('toneMappingExposure' in renderer) {
+      renderer.toneMappingExposure = 1.0 + nivel * 0.14;
+    }
+
+    // transição holográfica (ligar: ~2.3s com easing, desligar: ~0.9s)
+    if (pronto) {
+      var alvoHolo = holoLigado ? 1.0 : 0.0;
+      if (holoVal < alvoHolo) {
+        holoDir = 1.0;
+        holoVal = Math.min(1.0, holoVal + dt * 0.43);
+      } else if (holoVal > alvoHolo) {
+        holoDir = -1.0;
+        holoVal = Math.max(0.0, holoVal - dt * 1.10);
+      }
+      elAneis.style.opacity = String(holoVal > 0.02 ? (0.18 + 0.82 * holoVal) : 0);
+    }
+
+    var holoEase = (holoDir > 0) ? (holoVal * holoVal * (3.0 - 2.0 * holoVal)) : holoVal;
+    var bloomForca = 0.34 + olhoTrab * 0.16 + sibilancia * 0.12 + falaPico * 0.08 + musBeat * 0.18 + musEnv * 0.08;
+    bloom.render(bloomForca, pronto ? holoEase : 0.0, t, holoDir);
+    if (pronto && !holoLigado && holoVal <= 0) limpo = true;
+  }
+
+  window.addEventListener('resize', function () {
+    var w = window.innerWidth, hh = window.innerHeight;
+    if (w < 2 || hh < 2) { semTamanho = true; return; }
+    camera.aspect = w / hh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, hh);
+    bloom.resize(w, hh);
+    if (semTamanho && modelo) { semTamanho = false; enquadrar(modelo); }   // so tinha tamanho zero quando carregou
+  });
+
+  window.__robo = {
+    get modelo() { return modelo; },
+    get camera() { return camera; },
+    get controls() { return controls; },
+    get scene() { return scene; },
+    get jawParts() { return jawParts; },
+    get jawMaxW() { return jawMaxW; },
+    get nivel() { return nivelBoca; },
+    get sibilancia() { return sibilancia; },
+    get falaPico() { return falaPico; },
+    get abertura() { return abertura; },
+    get trabalhando() { return trabalhando; },
+    get olhos() { return olhoUni; },
+    get vida() { return vidaEstado; },
+    get cabecaUni() { return cabecaUni; },
+    get gemaVisao() { return gemaVisao; },
+    get renderer() { return renderer; },
+    aplicarMandibula: aplicarMandibula,
+    definirTrabalho: definirTrabalho,
+    definirLigado: definirLigado,
+    aplicarCabeca: aplicarCabeca
+  };
+
+  carregar();
+  animate();
+})();
+</script>
+</body>
+</html>

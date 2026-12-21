@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Open Jarvis — Configurações</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 22px 24px; background: #0b0d12; color: #e6e9f2; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+    h1 { font-size: 19px; margin: 0 0 4px; }
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #7f8bad; margin: 22px 0 2px; }
+    p { margin: 0; color: #8d96b0; font-size: 12px; }
+    label { display: block; margin-top: 12px; }
+    label.check { display: flex; gap: 8px; align-items: center; }
+    input:not([type=checkbox]), select { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 7px 9px; background: #141823; color: inherit; border: 1px solid #2a3144; border-radius: 6px; font: inherit; }
+    .row { display: flex; gap: 8px; align-items: end; }
+    .row label { flex: 1; }
+    button { padding: 7px 14px; border-radius: 6px; border: 1px solid #2a3144; background: #1b2131; color: inherit; font: inherit; cursor: pointer; }
+    button.primary { background: #2f6df6; border-color: #2f6df6; }
+    footer { display: flex; gap: 8px; margin-top: 24px; align-items: center; }
+    textarea { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 9px 10px; background: #141823; color: inherit; border: 1px solid #2a3144; border-radius: 6px; font: inherit; line-height: 1.45; resize: vertical; min-height: 120px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chips button { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #141823; }
+    .chips button:hover { border-color: #2f6df6; }
+    .row-info { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: #8d96b0; }
+    .row-info button { padding: 4px 10px; font-size: 12px; }
+    #message { flex: 1; font-size: 12px; color: #8d96b0; }
+  </style>
+</head>
+<body>
+  <h1>Configurações</h1>
+  <p>Tudo é opcional: os campos vazios usam o que o OpenCode já tem.</p>
+
+  <form id="form">
+    <h2>Personalidade</h2>
+    <p>Escreva como o Jarvis deve ser e falar. Vale a partir da próxima conversa.</p>
+    <textarea name="personalidade" id="personalidade" rows="9" spellcheck="true" placeholder="Ex.: Seja educado, direto e use humor leve."></textarea>
+    <div class="chips" id="chips">
+      <button type="button" data-add="Fale de forma formal e educada.">Formal</button>
+      <button type="button" data-add="Fale de forma descontraída, como um amigo.">Descontraído</button>
+      <button type="button" data-add="Use humor leve quando couber, nunca forçado.">Bem-humorado</button>
+      <button type="button" data-add="Seja direto e objetivo, sem enrolar.">Direto</button>
+      <button type="button" data-add="Seja caloroso, atencioso e demonstre empatia.">Carinhoso</button>
+      <button type="button" data-add="Dê respostas bem curtas, de uma ou duas frases.">Respostas curtas</button>
+      <button type="button" data-add="Explique com calma e detalhes quando eu perguntar algo.">Explicativo</button>
+      <button type="button" data-add="Tenha um tom sério e profissional, como um mordomo britânico.">Estilo mordomo</button>
+    </div>
+    <div class="row-info"><span id="count"></span><button type="button" id="restore">Restaurar padrão</button></div>
+
+    <h2>Voz</h2>
+    <label>Servidor de voz
+      <select name="voiceServer">
+        <option value="auto">Automático (OpenCode, depois Google)</option>
+        <option value="opencode">Pelo OpenCode</option>
+        <option value="google">Direto no Google</option>
+      </select>
+    </label>
+    <label>Voz do Gemini<input name="voiceName" list="voiceList" spellcheck="false" placeholder="ex.: Kore"><datalist id="voiceList"></datalist></label>
+    <label>Modelo<input name="model" spellcheck="false"></label>
+    <label>Microfone<select name="micDeviceId"><option value="">Padrão do Windows</option></select></label>
+    <label>Chave da API do Google (opcional)<input name="googleApiKey" type="password" autocomplete="off"></label>
+
+    <h2>OpenCode</h2>
+    <label>Endereço do servidor<input name="serverUrl" placeholder="detectar automaticamente" spellcheck="false"></label>
+    <label>Senha do servidor<input name="serverPassword" type="password" autocomplete="off"></label>
+    <div class="row">
+      <label>Pasta de trabalho das tarefas<input name="workdir" placeholder="sua pasta de usuário" spellcheck="false"></label>
+      <button type="button" id="pick">Escolher…</button>
+    </div>
+
+    <h2>Janela</h2>
+    <label>Tamanho do orbe
+      <select name="orbSize"><option value="1">1 · Mínimo</option><option value="2">2 · Pequeno</option><option value="3">3 · Médio</option><option value="3.5">3,5 · Médio-grande</option><option value="4">4 · Grande</option><option value="5">5 · Máximo</option></select>
+    </label>
+    <label class="check"><input type="checkbox" name="alwaysOnTop"> Sempre no topo</label>
+    <p>Desligado, o Jarvis fica no fundo: atrás das outras janelas, sobre o papel de parede.</p>
+    <label class="check"><input type="checkbox" name="startWithWindows"> Iniciar com o Windows</label>
+
+    <footer>
+      <span id="message"></span>
+      <button type="button" id="test">Testar OpenCode</button>
+      <button type="submit" class="primary">Salvar</button>
+    </footer>
+  </form>
+  <p id="file" style="margin-top:14px"></p>
+  <script src="settings.js"></script>
+</body>
+</html>

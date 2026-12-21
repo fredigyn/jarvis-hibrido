@@ -1,0 +1,43 @@
+/* Painel do navegador: cresce para quase toda a tela. O clique que o abre fica no painel do cérebro do HUD (avatar-paineis.js). */
+#navegador {
+  --cy: #5fd4ff; position: absolute; left: 50%; top: calc(50% + 38px); z-index: 12; display: flex; flex-direction: column;
+  width: min(94vw, 1500px); height: min(90vh, 900px); padding: 16px 18px 12px; overflow: hidden; color: #e6f2f8;
+  background: linear-gradient(160deg, rgba(6,17,28,.985), rgba(3,8,15,.985)); border: 1px solid rgba(95,212,255,.48);
+  border-radius: 8px; box-shadow: 0 0 0 1px rgba(95,212,255,.06) inset, 0 0 65px rgba(47,155,255,.25), 0 24px 90px rgba(0,0,0,.65);
+  opacity: 0; visibility: hidden; transform: translate(-50%,-50%) scale(.94);
+  transition: opacity .36s ease, transform .46s cubic-bezier(.2,.8,.2,1), visibility 0s linear .46s;
+}
+#navegador[hidden] { display: none; }
+#navegador.on { opacity: 1; visibility: visible; transform: translate(-50%,-50%) scale(1); transition-delay: .08s,.08s,0s; }
+#navegador.saindo { opacity: 0; transform: translate(-50%,-50%) scale(.98); transition-duration: .24s,.28s,0s; }
+.navegador-varre { position: absolute; inset: 0 0 auto; height: 120px; pointer-events: none; background: linear-gradient(180deg,transparent,rgba(95,212,255,.12),transparent); transform: translateY(-100%); }
+#navegador.on .navegador-varre { animation: navegador-varre 1.1s ease-out .15s both; }
+@keyframes navegador-varre { to { transform: translateY(800px); opacity: 0; } }
+.navegador-topo { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(95,212,255,.2); }
+.navegador-tag { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.navegador-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 9px var(--cy); }
+.navegador-form { display: flex; align-items: center; gap: 5px; flex: 1; }
+.navegador-form button, .navegador-fechar { color: #a9dff1; background: rgba(95,212,255,.08); border: 1px solid rgba(95,212,255,.22); border-radius: 4px; cursor: pointer; }
+.navegador-form button { width: 28px; height: 28px; font-size: 18px; line-height: 1; }
+.navegador-form button:hover, .navegador-fechar:hover { color: #fff; background: rgba(95,212,255,.2); }
+.navegador-form input { min-width: 0; flex: 1; height: 30px; padding: 0 10px; color: #dff7ff; background: rgba(0,0,0,.3); border: 1px solid rgba(95,212,255,.25); border-radius: 4px; outline: none; font: 12px Consolas, monospace; }
+.navegador-form input:focus { border-color: var(--cy); box-shadow: 0 0 0 2px rgba(95,212,255,.12); }
+.navegador-form .navegador-ir { width: 36px; font-size: 10px; letter-spacing: .08em; }
+.navegador-fechar { width: 30px; height: 30px; font-size: 21px; }
+.navegador-status { min-height: 18px; padding: 6px 3px; color: #7d9aa8; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navegador-palco { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+.navegador-palco webview { flex: 1; min-height: 0; width: 100%; border: 1px solid rgba(95,212,255,.18); border-radius: 4px; background: #fff; }
+#navegador footer { padding-top: 8px; text-align: center; color: rgba(182,203,214,.48); font-size: 10px; }
+
+/* Durante a tarefa ou em segundo plano com a conta ativa, o painel fica ligado mas invisível (sem display:none que mata o WebFrame). */
+#navegador.oculto { display: flex; opacity: 0; visibility: visible; pointer-events: none; transition: none; }
+#navegador.oculto * { pointer-events: none !important; }
+
+/* Rosto some e volta quando o painel do navegador abre/fecha (regras que eram do painel.css antigo). */
+#avatar {
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.38s ease;
+}
+#avatar.recolhe {
+  transform: scale(0.78);
+  opacity: 0;
+}

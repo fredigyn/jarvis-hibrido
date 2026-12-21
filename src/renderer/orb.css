@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  --ink: #dbeaf2;
+  --muted: #8fa4b0;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#avatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: transparent;
+}
+
+#bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 100px; /* acima da barra de botões do fim da tela (tela.css) */
+  transform: translateX(-50%);
+  max-width: min(520px, 86vw);
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(8, 13, 17, 0.88);
+  border: 1px solid rgba(130, 170, 190, 0.25);
+  color: #e6f2f8;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+  z-index: 6;
+}
+
+#bubble.show.warn,
+#bubble.show.error {
+  visibility: visible;
+  opacity: 1;
+}
+
+#bubble.warn { border-color: rgba(255, 186, 80, 0.5); color: #ffe6bd; }
+#bubble.error { border-color: rgba(255, 100, 100, 0.55); color: #ffd6d6; }
+
+#hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: rgba(182, 203, 214, 0.55);
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  z-index: 4;
+}
+
+#hint.show {
+  opacity: 1;
+  transform: translateY(0);
+}

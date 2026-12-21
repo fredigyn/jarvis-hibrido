@@ -1,0 +1,10 @@
+﻿node_modules/
+__pycache__/
+*.pyc
+*.log
+*.bak
+*.bak-*
+backup-*/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Orb + Rosto</title>
+<link rel="stylesheet" href="avatar-rosto.css">
+</head>
+<body>
+<canvas id="c" aria-label="Orb de voz do Jarvis"></canvas>
+<div id="palco"><iframe id="cena" title="Rosto holográfico do Jarvis" allow="autoplay"></iframe></div>
+<div id="dica"></div>
+<div id="barra">
+  <button id="bFrag"></button><button id="bRep" class="on"></button><button id="bEsc"></button>
+  <button id="bFal"></button><button id="bFundo"></button><button id="bReset"></button>
+</div>
+
+<script src="sons.js"></script>
+<script src="avatar-orbe.js"></script>
+
+<div id="paineis-sistema"><div class="col esq" id="col-esq"></div><div class="col dir" id="col-dir"></div></div>
+<div id="menu-paineis" role="menu"></div>
+<script src="avatar-paineis.js"></script>
+<script src="avatar-sintetizador.js"></script>
+<script src="rosto-holo.js"></script>
+</body>
+</html>
