@@ -8,3 +8,7 @@ backup-*/
 .env
 .env.*
 !.env.example
+
+# Backups ficam fora do repositorio Git
+**/backups/
+

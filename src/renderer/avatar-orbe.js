@@ -435,7 +435,7 @@
   function frame(now) {
     queued = false;
     // limita o orbe: 30 quadros/s em repouso (orb), 60 no modo rosto (depois do duplo clique) e 8 quando está desmontado atrás do rosto
-    const alvoMs = ((fx.phase === 'hold' && fx.dis >= .999) ? 1000 / 8 : (orbM.mode === 'normal' ? 1000 / 60 : 1000 / 30));
+    const alvoMs = ((fx.phase === 'hold' && fx.dis >= .999) ? 1000 / 8 : 1000 / 60);
     if (now - (frame.desenho || 0) < alvoMs - 1) { if (running) { queued = true; rafId = requestAnimationFrame(frame); } return; }
     frame.desenho = now;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - (frame.last || now)) / 1000); frame.last = now;
@@ -856,6 +856,19 @@
     return { ativo: true, nivel: fx.lvl, grave };
   }
 
+  // Nivel + espectro do som de transicao (iniciar / voltar) para o reator pulsar o brilho junto com o audio
+  function transicaoSom() {
+    const tocando = !!(analyser && !somJarvis.paused && !somJarvis.ended);
+    let nivel = 0, bandas = null;
+    if (tocando) {
+      analyser.getByteTimeDomainData(abuf);
+      let s = 0; for (let k = 0; k < abuf.length; k++) { const v = (abuf[k] - 128) / 128; s += v * v; }
+      nivel = Math.min(1, Math.sqrt(s / abuf.length) * 4.2);
+      bandas = bandasSom();
+    }
+    return { ativo: tocando, tipo: somModo, nivel, bandas, tempo: somJarvis.currentTime || 0 };
+  }
+
   function somVoltar() {
     if (somModo === 'voltar' && !somJarvis.paused) return;   // já tocando (disparado no instante do clique)
     somModo = 'voltar';
@@ -889,26 +902,7 @@
   const orbDrag = { pronto: false, ativo: false, moveu: false, id: -1, sx: 0, sy: 0, ox: 0, oy: 0, fim: -1e9 };
   const orbRepouso = () => fx.dis <= 0.02 && fx.phase === 'idle';
   const orbSobre = e => { const oc = orbCenter(); return Math.hypot(e.clientX - oc[0], e.clientY - oc[1]) < (curR()) * 1.2; };
-  cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !orbRepouso() || !orbSobre(e)) return;
-    Object.assign(orbDrag, { pronto: true, ativo: false, moveu: false, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: orbPos.fx, oy: orbPos.fy });
-  });
-  addEventListener('pointermove', e => {
-    if (!orbDrag.ativo) cv.style.cursor = (orbRepouso() && orbSobre(e)) ? 'grab' : '';
-    if (!orbDrag.pronto || e.pointerId !== orbDrag.id) return;
-    const dx = e.clientX - orbDrag.sx, dy = e.clientY - orbDrag.sy;
-    if (!orbDrag.moveu) {
-      if (Math.hypot(dx, dy) < 5) return;   // pequeno tremor do clique não vira arrasto
-      orbDrag.moveu = true; orbDrag.ativo = true;
-      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      cv.style.cursor = 'grabbing';
-    }
-    const R = curR(), b = orbCenterBase();
-    const M = R * 1.12;
-    const x = Math.max(M, Math.min(W - M, b[0] + orbDrag.ox * W + dx));
-    const y = Math.max(M, Math.min(H - M, b[1] + orbDrag.oy * H + dy));
-    orbPos.fx = (x - b[0]) / W; orbPos.fy = (y - b[1]) / H;
-  });
+  // arrasto do orbe desativado: sem mãozinha e sem mover o avatar (original em avatar-orbe.js.bak-arrasto)
   const orbSoltar = e => {
     if (!orbDrag.pronto || e.pointerId !== orbDrag.id) return;
     const moveu = orbDrag.moveu;
@@ -926,18 +920,27 @@
     if (performance.now() - orbDrag.fim < 600) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true));
 
-  cv.addEventListener('click', e => spawnWave(e.clientX, e.clientY));
+  // 1 clique desmonta / recompõe o reator, em qualquer modo (o duplo clique continua só trocando o modo)
+  let tReator = 0;
+  cv.addEventListener('click', e => {
+    spawnWave(e.clientX, e.clientY);
+    clearTimeout(tReator);
+    if (e.detail > 1) return;
+    tReator = setTimeout(() => { if (window.__reatorAlternar) window.__reatorAlternar(); }, 280);
+  });
   // clique-através: avisa o Jarvis quando o mouse está sobre o orbe (ou o rosto ativo); fora disso a janela deixa o mouse passar para o desktop
   let hitLast = null;
   addEventListener('pointermove', e => {
     let hit;
     if (orbDrag.ativo || fx.dis > 0.02 || fx.phase !== 'idle') hit = true;
     else {
-      const oc = orbCenter(); hit = Math.hypot(e.clientX - oc[0], e.clientY - oc[1]) < (curR()) * 1.2;
-      if (!hit) {   // cartoes clicaveis do HUD (avatar-paineis.js): cerebro e Nano Banana
-        hit = ['pn-cerebro', 'pn-nanobanana', 'cb-menu'].some(id => {
+      const oc = orbCenter(); hit = window.__reatorDesmontado
+        ? Math.abs(e.clientX - innerWidth / 2) < 560 && Math.abs(e.clientY - innerHeight / 2) < 400
+        : Math.hypot(e.clientX - oc[0], e.clientY - oc[1]) < (curR()) * 1.2;
+      if (!hit) {   // cartoes clicaveis/arrastaveis do HUD (avatar-paineis.js)
+        hit = ['pn-cerebro', 'pn-cotacoes', 'pn-sistema', 'pn-temperatura', 'pn-nanobanana', 'cb-menu'].some(id => {
           const bp = document.getElementById(id);
-          if (!bp || bp.classList.contains('off') || !bp.getClientRects().length) return false;
+          if (!bp || bp.hidden || bp.classList.contains('off') || !bp.getClientRects().length) return false;
           const r = bp.getBoundingClientRect();
           return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         });
@@ -945,7 +948,7 @@
     }
     if (hit !== hitLast) { hitLast = hit; try { parent.postMessage({ __jarvis_hit: hit }, '*'); } catch (err) {} }
   });
-  window.__orb = { geom: () => { const g = orbCenter(); return { cx: g[0], cy: g[1], R: curR(), k: orbM.k, vis: 1 - smoothstep(0, .5, fx.dis) }; }, disassemble: () => triggerDisassemble(true), reassemble: () => triggerReassemble(), dis: () => fx.dis, somVoltar: () => somVoltar(), bandas: () => bandasSom(), musica: () => musicaEstado() };   // usado pela camada do rosto
+  window.__orb = { geom: () => { const g = orbCenter(); return { cx: g[0], cy: g[1], R: curR(), k: orbM.k, vis: 1 - smoothstep(0, .5, fx.dis) }; }, disassemble: () => triggerDisassemble(true), reassemble: () => triggerReassemble(), dis: () => fx.dis, somVoltar: () => somVoltar(), bandas: () => bandasSom(), musica: () => musicaEstado(), transicao: () => transicaoSom() };   // usado pela camada do rosto
   // Duplo clique no orb: alterna REPOUSO <-> NORMAL (normal = 20% maior, animação completa, painéis ligados) e liga/desliga a conversa.
   cv.addEventListener('dblclick', e => {
     setOrbMode(orbM.mode === 'normal' ? 'repouso' : 'normal', false);

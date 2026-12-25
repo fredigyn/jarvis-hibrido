@@ -293,6 +293,10 @@
       if (document.body.dataset.painel !== 'aberto') api.setInteractive(ultimoHit);
       return;
     }
+    if (data.__jarvis_abrir_resultado) {
+      api.abrirResultado();
+      return;
+    }
     if (data.__jarvis_gravador) {
       api.abrirGravacoes(data.__jarvis_gravador === 'atalho' ? 'atalho' : 'pasta');
       return;

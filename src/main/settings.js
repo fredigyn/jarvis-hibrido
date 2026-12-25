@@ -9,7 +9,11 @@ const DEFAULTS = {
   startWithWindows: false,
   voiceServer: 'auto', // auto | opencode | google
   voiceName: 'Charon',
-  voiceMode: 'gemini', // gemini (voz pronta, padrão) | clonada (opcional: servidor XTTS local)
+  voiceMode: 'gemini', // gemini | clonada | fish | elevenlabs
+  fishApiKey: '',
+  fishVoiceId: '',
+  elevenLabsApiKey: '',
+  elevenLabsVoiceId: '',
   personalidade: '', // vazio = usa a personalidade padrão (personalidade.js)
   model: 'gemini-4-live',
   serverUrl: '',
@@ -21,7 +25,7 @@ const DEFAULTS = {
   cerebroAnterior: '', // cérebro a devolver quando o modo imagem (Gemini) fechar
   cerebro: 'claude' // id de um cérebro de cerebros.js — página web ou 'opencode' local
 };
-const SECRETS = ['serverPassword', 'googleApiKey'];
+const SECRETS = ['serverPassword', 'googleApiKey', 'fishApiKey', 'elevenLabsApiKey'];
 
 // crypto é o safeStorage do Electron (DPAPI no Windows).
 function createStore(file, crypto) {

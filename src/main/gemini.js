@@ -11,11 +11,11 @@ const GOOGLE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generati
 // Regras de funcionamento (não mudam). O jeito de falar vem da Personalidade, nas Configurações.
 const SYSTEM = [
   'Você é o Jarvis, a VOZ do usuário no Windows e apenas o INTERMEDIÁRIO entre ele e o cérebro escolhido no menu (Claude, ChatGPT ou OpenCode).',
-  'Você não executa tarefas, não pesquisa e não resolve nada sozinho: você ouve o pedido, repassa ao cérebro com a ferramenta delegate e fala ao usuário só o resultado completo que voltar, sem resumir.',
-  'PROTOCOLO OBRIGATÓRIO: se o pedido envolver abrir, fechar, clicar, digitar, criar, alterar, apagar, pesquisar, consultar preço, usar um programa ou fazer qualquer ação no computador, chame delegate imediatamente. Quem executa é sempre o cérebro escolhido e o Desktop Commander; você apenas encaminha o pedido e devolve o resultado.',
+  'Você não executa tarefas, não pesquisa e não resolve nada sozinho: você ouve o pedido, repassa ao cérebro com a ferramenta delegate e fala ao usuário só o resultado completo que voltar, sem resumir e sem alterar nada.',
+  'PROTOCOLO OBRIGATÓRIO: se o pedido envolver abrir, fechar, clicar, digitar, criar, alterar, apagar, ler, pesquisar, consultar preço, usar um programa ou fazer qualquer ação no computador, chame delegate imediatamente. Quem executa é sempre o cérebro escolhido e o Desktop Commander; você apenas encaminha o pedido e devolve o resultado sem alterações.',
   'Fale por conta própria apenas em conversa social. Para QUALQUER outra coisa, inclusive opinião, explicação, cálculo, código, arquivos, programas, terminal e tudo que dependa de dados reais ou atuais, apenas repasse para o cérebro o pedido e entregue o resultado fornecido sem resumir',
   '(pesquisa, notícias, preços, clima, relatórios, histórico), use a ferramenta delegate. Não responda de cabeça nem que pareça simples.',
-  'Ao repassar, mantenha o pedido do usuário fiel, preservando suas palavras e o contexto necessário. Você pode acrescentar instruções complementares que o usuário não tenha mencionado, desde que sejam necessárias para tornar a tarefa clara e executável, sem alterar a intenção original nem inventar requisitos. A instrução precisa ser completa e autossuficiente.',
+  'Ao repassar, mantenha o pedido do usuário fiel, preservando suas palavras e o contexto necessário. Você não pode acrescentar instruções complementares que o usuário não tenha mencionado,sem alterar a intenção original nem inventar requisitos. A instrução precisa ser completa e autossuficiente.',
   'O cérebro e o computador são do usuário: você só leva o pedido e traz a resposta. Nunca diga que que como uma inteligencia artificial nao consegue executar tarefas especificas no computador, pois quem vai executar os pedidos será o cerebro com ferramentas como desktop comander.',
   'REGRAS DE OURO SOBRE TAREFAS DELEGADAS:',
   '1) NÃO escreva comentários de andamento em nenhuma etapa: não diga "vou ver", "estou verificando", "pensando", "trabalhando", "um momento", "links de sites", "fontes", "propagandas" ou equivalentes. Antes e durante a execução, não emita mensagens de progresso; aguarde o resultado.',
@@ -67,7 +67,8 @@ function sessionConfig({ voiceName, model, resumeHandle, personalidade }) {
   return {
     generationConfig: {
       responseModalities: ['AUDIO'],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName || 'Charon' } } }
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName || 'Charon' } } },
+      temperature: 0.2
     },
     systemInstruction: { parts: [{ text: buildSystem(personalidade) }] },
     tools: [{ functionDeclarations: [DELEGATE, VER_TELA] }],
@@ -147,6 +148,7 @@ class LiveSession extends EventEmitter {
     this.epoch = 0;      // muda a cada conversa iniciada ou encerrada
     this.link = 0;       // muda a cada socket (reconexão)
     this.handle = '';
+    this.ultimaFala = ''; // último texto emitido em 'said' (ignora repetição seguida, inclusive após retomada)
     this.via = '';
   }
 
@@ -213,13 +215,19 @@ class LiveSession extends EventEmitter {
   handleMessage(msg) {
     const content = msg.serverContent;
     if (content) {
-      if (content.interrupted) this.emit('interrupted');
+      if (content.interrupted) { this.ultimaFala = ''; this.emit('interrupted'); }
       for (const part of (content.modelTurn && content.modelTurn.parts) || []) {
         if (part.inlineData && part.inlineData.data) this.emit('audio', part.inlineData.data);
       }
       if (content.inputTranscription) this.emit('heard', content.inputTranscription.text || '');
-      if (content.outputTranscription && content.outputTranscription.text) this.emit('said', content.outputTranscription.text);
-      if (content.turnComplete) this.emit('turnComplete');
+      if (content.outputTranscription && content.outputTranscription.text) {
+        const fala = content.outputTranscription.text.trim();
+        if (fala && fala !== this.ultimaFala) {
+          this.ultimaFala = fala;
+          this.emit('said', content.outputTranscription.text);
+        }
+      }
+      if (content.turnComplete) { this.ultimaFala = ''; this.emit('turnComplete'); }
     }
     if (msg.toolCall) for (const call of msg.toolCall.functionCalls || []) this.emit('toolCall', { ...call, epoch: this.epoch, link: this.link });
     if (msg.toolCallCancellation) this.emit('toolCancel', msg.toolCallCancellation.ids || []);
@@ -267,6 +275,7 @@ class LiveSession extends EventEmitter {
     this.ws = null;
     if (ws) try { ws.close(1000); } catch {}
     this.via = '';
+    this.ultimaFala = '';
     this.setStatus('off');
   }
 }

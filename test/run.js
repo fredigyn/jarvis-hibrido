@@ -9,6 +9,7 @@ const path = require('path');
 const { OpenCode, candidates } = require('../src/main/opencode');
 const { LiveSession, resolveEndpoint, findGoogleKey } = require('../src/main/gemini');
 const { createStore } = require('../src/main/settings');
+const { VozApi } = require('../src/main/voz-api');
 
 const wait = async (check, label, ms = 5000) => {
   const end = Date.now() + ms;
@@ -103,11 +104,39 @@ async function main() {
   // Configurações: segredo cifrado e fora da visão pública
   const fake = { isEncryptionAvailable: () => true, encryptString: (s) => Buffer.from([...s].reverse().join('')), decryptString: (b) => [...b.toString()].reverse().join('') };
   const store = createStore(path.join(tmp, 'settings.json'), fake);
-  store.set({ googleApiKey: 'CHAVE123', intruso: 1 });
+  store.set({ googleApiKey: 'CHAVE123', fishApiKey: 'FISH-SECRET', elevenLabsApiKey: 'ELEVEN-SECRET', intruso: 1 });
   assert.strictEqual(store.get('googleApiKey'), 'CHAVE123');
-  assert(!fs.readFileSync(store.file, 'utf8').includes('CHAVE123'));
-  assert(!('googleApiKey' in store.publicView()) && !('intruso' in store.publicView()));
+  assert.strictEqual(store.get('fishApiKey'), 'FISH-SECRET');
+  assert.strictEqual(store.get('elevenLabsApiKey'), 'ELEVEN-SECRET');
+  const settingsDisk = fs.readFileSync(store.file, 'utf8');
+  assert(!settingsDisk.includes('CHAVE123') && !settingsDisk.includes('FISH-SECRET') && !settingsDisk.includes('ELEVEN-SECRET'));
+  const publicSettings = store.publicView();
+  assert(!('googleApiKey' in publicSettings) && !('fishApiKey' in publicSettings) && !('elevenLabsApiKey' in publicSettings) && !('intruso' in publicSettings));
+  assert(publicSettings.fishApiKeySet && publicSettings.elevenLabsApiKeySet);
   console.log('ok  configurações em JSON, segredo cifrado');
+
+  // APIs de voz: seleciona o provedor correto e recebe PCM 24 kHz sem expor a chave.
+  const fetchOriginal = global.fetch;
+  let apiRequest;
+  global.fetch = async (url, options) => {
+    apiRequest = { url: String(url), options };
+    return new Response(Buffer.from([1, 0, 2, 0, 3, 0, 4, 0]), { status: 200 });
+  };
+  const fishVoice = new VozApi({ getSettings: () => ({ voiceMode: 'fish', fishApiKey: 'FISH-SECRET', fishVoiceId: 'fish-voice' }), onAudio: () => {}, log: () => {} });
+  fishVoice.setEnabled(true);
+  assert.strictEqual(fishVoice.useForTurn(), true);
+  const fishPcm = await fishVoice.preview('teste');
+  assert.strictEqual(fishPcm.length, 8);
+  assert.strictEqual(apiRequest.url, 'https://api.fish.audio/v1/tts');
+  assert.strictEqual(apiRequest.options.headers.Authorization, 'Bearer FISH-SECRET');
+  assert.strictEqual(JSON.parse(apiRequest.options.body).reference_id, 'fish-voice');
+  const elevenVoice = new VozApi({ getSettings: () => ({ voiceMode: 'elevenlabs', elevenLabsApiKey: 'ELEVEN-SECRET', elevenLabsVoiceId: 'eleven-voice' }), onAudio: () => {}, log: () => {} });
+  elevenVoice.setEnabled(true);
+  await elevenVoice.preview('teste');
+  assert(apiRequest.url.includes('/text-to-speech/eleven-voice/stream?output_format=pcm_24000'));
+  assert.strictEqual(apiRequest.options.headers['xi-api-key'], 'ELEVEN-SECRET');
+  global.fetch = fetchOriginal;
+  console.log('ok  Fish Audio e ElevenLabs em PCM 24 kHz');
 
   const data = path.join(tmp, '.local', 'share', 'opencode');
   fs.mkdirSync(data, { recursive: true });

@@ -1,30 +1,42 @@
-  :root { color-scheme: dark; --bg:#05070d; --ink:#d8e6f2; --dim:#6c7f93; --line:#1b2638; --accent:#5fd4ff; }
+﻿  :root { color-scheme: dark; --bg:#05070d; --ink:#d8e6f2; --dim:#6c7f93; --line:#1b2638; --accent:#5fd4ff; }
   * { box-sizing: border-box; }
   html, body { width:100%; height:100%; margin:0; background:var(--bg); color:var(--ink);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overflow:hidden; }
   html.embed, html.embed body { background: transparent !important; }
   canvas { position:fixed; inset:0; width:100%; height:100%; cursor:default; display:block; background:transparent; }
 
-  html, body { background:transparent !important; }
+  html, body { background:rgba(0,0,0,0) !important; background-color:rgba(0,0,0,0) !important; }
   #fundo-vida { position:fixed; inset:0; width:100%; height:100%; z-index:0; display:none !important; pointer-events:none; }
   #c { z-index:1; }
 
-  /* ===== Painéis de sistema (estilo HUD, com velocímetros) ===== */
-  /* Margens que mantêm os painéis dentro da moldura do papel de parede.
-     Para afastar ou aproximar dos cantos, mude só estes três números. */
+  /* ===== PainÃ©is de sistema (estilo HUD, com velocÃ­metros) ===== */
+  /* Margens que mantÃªm os painÃ©is dentro da moldura do papel de parede.
+     Para afastar ou aproximar dos cantos, mude sÃ³ estes trÃªs nÃºmeros. */
   :root { --m-lado:3.4vw; --m-topo:6.5vh; --m-base:4.5vh; --pw:min(15vw, 27.7vh, 293px);
           --c:#46d8ff; --o:#ff9a2e; --tx:#e8fbff; --dim:#86cfea; }
   #paineis-sistema { position:fixed; inset:0; z-index:5; pointer-events:none; font-family:Bahnschrift,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; color:var(--tx); user-select:none; }
   #paineis-sistema .col { position:absolute; top:var(--m-topo); bottom:var(--m-base); display:flex; flex-direction:column; justify-content:space-between; }
   #paineis-sistema .col.esq { left:var(--m-lado); } #paineis-sistema .col.dir { right:var(--m-lado); }
 
-  .pn { position:relative; width:calc(var(--pw) * 1.12); font-size:calc(var(--pw) / 24); box-sizing:border-box; --p:0; --pc:var(--c);
+  .pn { position:relative; left:var(--drag-x,0px); top:var(--drag-y,0px); width:calc(var(--pw) * 1.12); font-size:calc(var(--pw) / 24); box-sizing:border-box; --p:0; --pc:var(--c);
+        pointer-events:auto; cursor:grab;
         transition:opacity .35s ease, transform .35s ease; transition-delay:var(--do,0s); }
+  .pn.arrastando { cursor:grabbing; user-select:none; transition:none; }
   .pn.sys, .pn.cli { height:calc(var(--pw) * .54); display:flex; align-items:center; }
-  .pn.cot { height:calc(var(--pw) * .42); }
+  .pn.cot { width:calc(var(--pw) * 1.32); height:calc(var(--pw) * .578); }
+  .btc-painel { position:relative; width:100%; height:100%; overflow:hidden; }
+  .btc-painel-img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+  .btc-dados { position:absolute; left:29%; right:13%; top:17%; bottom:14%; display:flex; flex-direction:column; justify-content:space-evenly; gap:5%; color:#ffffff; font-family:"Segoe UI",Arial,sans-serif; font-size:1em; font-weight:600; text-shadow:0 1px 3px rgba(3,24,45,.95); -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
+  .btc-dado { min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:.12em; }
+  .btc-rot { font-size:.82em; font-weight:700; letter-spacing:.2em; color:#ffd36a; display:flex; align-items:center; gap:.8em; text-shadow:0 1px 3px rgba(3,24,45,.95); }
+  .btc-rot .ct-var { font-style:normal; letter-spacing:.04em; }
+  .btc-dado .ct-valor { font-size:1.8em; line-height:1; font-weight:700; color:#ffffff; text-shadow:0 1px 3px rgba(3,24,45,.95); letter-spacing:0; }
+  .btc-dado .ct-valor small { color:#ffad45; }
+  .pn.resultado { width:calc(var(--pw) * 1.32); height:calc(var(--pw) * .578); aspect-ratio:auto; overflow:hidden; border-radius:5px; cursor:pointer; }
+  .pn.resultado .rs-painel-img { display:block; width:100%; height:100%; object-fit:fill; opacity:1; filter:none; pointer-events:none; }
   .pn.cerebro { height:calc(var(--pw) * .42); pointer-events:auto; cursor:pointer; }
   .pn.cerebro[hidden] { display:none; }
-  .pn.off { opacity:0; transform:translateX(var(--dx,0px)) scale(.94); }
+  .pn.off { opacity:0; transform:translateX(var(--dx,0px)) scale(.94); pointer-events:none; }
   .pn.ativando { animation:ligarPainel 2.25s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards; }
   @keyframes ligarPainel {
     0%   { opacity:0; transform:translateX(var(--dx)) scale(.92); filter:brightness(2.4); }
@@ -52,7 +64,7 @@
   .pn.cot .fr { border-radius:2.2em .6em 2.2em .6em; }
   .fr { width:100%; height:100%; padding:.85em 1.5em; display:flex; flex-direction:column; justify-content:center; gap:.75em; }
 
-  /* mostrador (velocímetro e anel) */
+  /* mostrador (velocÃ­metro e anel) */
   .dial { position:relative; flex:0 0 auto; width:calc(var(--pw) * .54); height:calc(var(--pw) * .54); z-index:2; }
   .dsv { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
   .dsv .bg { fill:rgba(5,16,36,.55); stroke:rgba(150,225,255,.2); stroke-width:1; }
@@ -71,18 +83,18 @@
   .dc .un { font-size:.9em; font-weight:400; color:var(--dim); margin-left:.12em; }
   .dc .rt { max-width:62%; font-size:.66em; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin-bottom:.4em; line-height:1.15; }
 
-  /* níveis: velocímetro vira laranja/vermelho quando alto; anéis já são laranja */
+  /* nÃ­veis: velocÃ­metro vira laranja/vermelho quando alto; anÃ©is jÃ¡ sÃ£o laranja */
   .pn.vel, .pn.anel { --pc:var(--c); }
   .pn.vel.alto, .pn.anel.alto { --pc:#ffb23a; } .pn.vel.critico, .pn.anel.critico { --pc:#ff5252; }
   .pn.sem-dados .dial, .pn.sem-dados .tab { opacity:.5; }
-  .pn.velho > * { opacity:.6; }
+  /* Regra global de opacidade reduzida dos painéis antigos removida. */
   .ic { width:2.2em; height:2.2em; color:#8fe6ff; opacity:.9; pointer-events:none; filter:drop-shadow(0 0 .25em rgba(70,200,255,.5)); }
   .tab > .ic { position:absolute; right:1em; top:50%; margin-top:-1.1em; }
   .fr > .ic { position:absolute; left:1.3em; top:.85em; }
   .cl-cid::before { content:""; display:inline-block; width:1.4em; height:1.4em; margin-right:.4em; vertical-align:-.15em; opacity:.8;
         background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237fe0ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.500' r='2.500'/%3E%3C/svg%3E") center/contain no-repeat; }
 
-  /* aba de informação ao lado do mostrador */
+  /* aba de informaÃ§Ã£o ao lado do mostrador */
   .tab { flex:1; min-width:0; height:54%; margin-left:calc(var(--pw) * -.06); padding:.7em 3.6em .7em calc(var(--pw) * .06 + 1em);
         display:flex; flex-direction:column; justify-content:center; gap:.28em; }
   .tab .tit { font-size:.86em; font-weight:500; letter-spacing:.22em; text-transform:uppercase; white-space:nowrap; }
@@ -90,7 +102,7 @@
   .tab .d2 { font-size:.9em; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pn.anel .tab .d1 { font-size:1.3em; font-weight:500; color:#eafaff; text-shadow:0 0 .4em rgba(70,200,255,.45); }
 
-  /* bitcoin + dólar */
+  /* bitcoin + dÃ³lar */
   .ct-linha { display:flex; align-items:center; gap:.9em; }
   .ct-ic { flex:0 0 2.9em; width:2.9em; height:2.9em; filter:drop-shadow(0 0 .45em rgba(120,220,255,.3)); }
   .ct-txt { display:flex; flex-direction:column; min-width:0; line-height:1.05; gap:.25em; }
@@ -103,7 +115,7 @@
   .orbita .gira { transform-origin:50px 50px; animation:orbita 26s linear infinite; }
   @keyframes orbita { to { transform:rotate(360deg); } }
 
-  /* cérebro ativo (substituiu o relógio): mesmo vidro translúcido dos outros painéis, cantos superior direito e inferior esquerdo arredondados */
+  /* cÃ©rebro ativo (substituiu o relÃ³gio): mesmo vidro translÃºcido dos outros painÃ©is, cantos superior direito e inferior esquerdo arredondados */
   .pn.cerebro { --cb-ac:#ffad48; --cb-g1:#ffbd76; --cb-g2:#e0762c; --cb-g3:#9c400f; }
   .pn.cerebro[data-tipo="chatgpt"] { --cb-ac:#4ade80; --cb-g1:#7ff0b0; --cb-g2:#10a37f; --cb-g3:#075840; }
   .pn.cerebro[data-tipo="opencode"] { --cb-ac:#8fb0ff; --cb-g1:#b8cbff; --cb-g2:#4d6bfe; --cb-g3:#1b2d8a; }
@@ -128,7 +140,7 @@
   .pn.cerebro:hover .fr::before, .pn.cerebro:focus-visible .fr::before { opacity:1; }
   .pn.cerebro:focus-visible { outline:none; }
 
-  /* menu de troca de cérebro (abre à esquerda da logo; o item sob o mouse sobe e brilha) */
+  /* menu de troca de cÃ©rebro (abre Ã  esquerda da logo; o item sob o mouse sobe e brilha) */
   .pn.cerebro { z-index:20; }
   #cb-menu { display:none; position:absolute; right:calc(100% + .7em); top:0; z-index:30; width:19em; padding:.7em .6em .6em; font-size:1.15em; cursor:default;
         border-radius:.6em 1.8em .6em 1.8em; border:1px solid rgba(140,225,255,.5);
@@ -151,13 +163,13 @@
   .cb-it[data-tipo="opencode"] { --pt1:#c4d3ff; --pt2:#4d6bfe; }
   .cb-it[data-tipo="gemini"] { --pt1:#fff1a6; --pt2:#f2b705; }
   .cb-it.sel { color:#fff; font-weight:600; background:rgba(95,212,255,.12); box-shadow:inset 0 0 0 1px rgba(120,220,255,.55); }
-  .cb-it.sel::after { content:'✓'; margin-left:auto; color:#7fe6ff; text-shadow:0 0 .5em #46d8ff; }
+  .cb-it.sel::after { content:'âœ“'; margin-left:auto; color:#7fe6ff; text-shadow:0 0 .5em #46d8ff; }
   .cb-sep { height:1px; margin:.5em .6em; background:linear-gradient(90deg, transparent, rgba(120,215,255,.4), transparent); }
   .cb-lib { --pt1:#ffb48a; --pt2:#d4561f; }
   .cb-lib .cb-pt { border-radius:.2em; transform:rotate(45deg); }
 
-  /* Nano Banana: a própria imagem do cartão (assets/nanobanana/painel.png), no lugar do antigo gravador de tela; clicar em qualquer parte abre o Gemini no Google Chrome.
-     Para deixar o cartão maior ou menor, mude só o 1.12 abaixo. */
+  /* Nano Banana: a prÃ³pria imagem do cartÃ£o (assets/nanobanana/painel.png), no lugar do antigo gravador de tela; clicar em qualquer parte abre o Gemini no Google Chrome.
+     Para deixar o cartÃ£o maior ou menor, mude sÃ³ o 1.12 abaixo. */
   .pn.nb { width:calc(var(--pw) * 1.12); height:auto; aspect-ratio:1100 / 438; pointer-events:auto; cursor:pointer; z-index:20; }
   .pn.nb.velho > * { opacity:1; }
   .nb-quadro { width:100%; height:100%; transition:filter .15s ease; }
@@ -165,12 +177,87 @@
   .pn.nb:hover .nb-quadro, .pn.nb:focus-visible .nb-quadro { filter:brightness(1.15); }
   .pn.nb:focus-visible { outline:none; }
   .pn.nb.off { pointer-events:none; }
-  /* cartão do cérebro: mais espaço entre as linhas */
+  /* painel de temperatura (moldura externa + 2 mostradores circulares: GPU, CPU) */
+  .pn.temp { top:calc(0.5cm + var(--drag-y,0px)); margin-top:auto; align-self:flex-end; font-size:calc(var(--pw) * .64 / 24); --tp-w:calc(.64 * min(calc(var(--pw) * 1.12), calc((100vh - var(--m-topo) - var(--m-base) - var(--pw) * .42 - 1.5em) * .5))); width:var(--tp-w); height:calc(var(--tp-w) * 2); }
+  .pn.temp.velho > * { opacity:1; }
+  .tp-wrap { position:relative; width:100%; height:100%; filter:drop-shadow(0 .6em 1.6em rgba(0,0,0,.25)); }
+  .tp-moldura { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; z-index:1; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+  .tp-fundo { display:none; }
+  .tp-lista { position:absolute; inset:15% 9% 8%; z-index:2; width:auto; height:auto; padding:0; display:flex; flex-direction:column; justify-content:space-evenly; align-items:center; }
+  .tp-item { position:relative; width:82%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; --p:0; --tc:#35e8ff; transition:opacity .4s ease; }
+  .tp-item.alto { --tc:#ffb23a; }
+  .tp-item.critico { --tc:#ff5252; }
+  .tp-item.sem-dados { opacity:1; }
+  .tp-svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .tp-bg { fill:rgba(255,255,255,.28); stroke:rgba(26,91,125,.28); stroke-width:1.4; }
+  .tp-ring-ext { fill:none; stroke:rgba(26,91,125,.30); stroke-width:2.4; }
+  .tp-ring-int { fill:none; stroke:rgba(32,151,194,.48); stroke-width:1.3; stroke-dasharray:18 6; }
+  .tp-cobre { fill:none; stroke:rgba(210,145,82,.62); stroke-width:2.8; stroke-linecap:round; }
+  .tp-seg { stroke:rgba(26,91,125,.45); stroke-width:2.2; stroke-linecap:butt; }
+  .tp-trk { fill:none; stroke:rgba(26,91,125,.16); stroke-width:8.5; stroke-linecap:round; }
+  .tp-arc { fill:none; stroke:var(--tc); stroke-width:8.5; stroke-linecap:round; stroke-dasharray:calc(var(--p) * 1px) 200px;
+        filter:drop-shadow(0 0 3px var(--tc)); transition:stroke-dasharray .9s ease, stroke .6s ease; }
+  .tp-clamp { stroke:#397f9d; stroke-width:2.4; stroke-linecap:round; opacity:.8; }
+  .tp-centro { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+  .tp-val { font-size:2.2em; font-weight:700; color:#16445d; font-variant-numeric:tabular-nums; text-shadow:0 1px 1px rgba(255,255,255,.8); }
+  .tp-un { font-size:.92em; font-weight:600; color:#39718e; margin-top:.12em; }
+  .tp-rot { position:absolute; right:-.2em; bottom:-.1em; font-size:1.05em; font-weight:700; letter-spacing:.05em; color:#245b78; text-shadow:0 1px 1px rgba(255,255,255,.85); }
+  .tp-dots { position:absolute; left:0; bottom:.35em; display:flex; gap:.22em; }
+  .tp-dots i { width:.26em; height:.26em; border-radius:50%; background:var(--tc); opacity:.55; }
+  .tp-dots i:first-child { opacity:.95; }
+
+  /* painel de sistema (lado esquerdo, moldura externa + barras segmentadas) */
+  .pn.sysbar { width:calc(var(--pw) * 1.32); height:calc(var(--pw) * 1.32 * 672 / 1535); font-size:calc(var(--pw) * 1.1 / 22); }
+  .pn.sysbar.velho > * { opacity:1; }
+  .pn.sysbar .ss-wrap { opacity:1 !important; }
+  .pn.temp .tp-wrap { opacity:1 !important; }
+  .pn.resultado .rs-painel-img { opacity:1 !important; }
+  /* Quando visíveis e fora da animação, os três cartões usam opacidade integral no elemento externo. */
+  .pn.sysbar:not(.off):not(.ativando), .pn.temp:not(.off):not(.ativando), .pn.resultado:not(.off):not(.ativando) { opacity:1 !important; }
+  .ss-wrap { position:relative; width:100%; height:100%; filter:drop-shadow(0 .6em 1.6em rgba(0,0,0,.25)); }
+  .ss-moldura { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; z-index:1; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+  .ss-fundo { display:none; }
+  .ss-lista { position:absolute; inset:27% 8% 13%; z-index:2; width:auto; height:auto; padding:0; display:flex; flex-direction:column; justify-content:space-evenly; }
+  .ss-row { display:flex; flex-direction:column; gap:.35em; --sc:#76d6ff; }
+  .ss-row.alto { --sc:#ffb23a; }
+  .ss-row.critico { --sc:#ff5252; }
+  .ss-row.sem-dados { opacity:1; }
+  .ss-cab { display:flex; align-items:center; gap:.5em; }
+  .ss-cab .ic { width:1.35em; height:1.35em; flex:0 0 auto; color:#287da1; }
+  .ss-rot { font-size:.98em; font-weight:600; color:#245b78; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ss-val { margin-left:auto; font-size:.96em; font-weight:700; color:#163f56; white-space:nowrap; font-variant-numeric:tabular-nums; text-shadow:0 1px 1px rgba(255,255,255,.8); }
+  .ss-bar { display:grid; grid-template-columns:repeat(24, 1fr); gap:.2em; height:.55em; }
+  .ss-bar i { display:block; height:100%; border-radius:.1em; background:rgba(36,91,120,.16); transition:background .3s ease, box-shadow .3s ease; }
+  .ss-bar i.on { background:var(--sc); box-shadow:0 0 .3em rgba(70,160,200,.35); }
+  .ss-bar i.ponta { background:#ffffff; box-shadow:0 0 .55em #ffffff, 0 0 .85em var(--sc); }
+  /* cartÃ£o do cÃ©rebro: mais espaÃ§o entre as linhas */
   .pn.cerebro .cb-txt { gap:.6em; }
   .pn.cerebro .cb-dica { margin-top:.4em; }
   .pn.cerebro .cb-tag { font-size:1.1em; letter-spacing:.06em; }
+  /* Novo tema visual azul-claro dos painÃ©is */
+  /* Imagens novas mantêm a opacidade normal dos painéis de imagem do projeto. */
+  .pn.cot.velho > *, .pn.resultado.velho > *, .pn.cerebro.velho > * { opacity:1; }
+  .pn.cerebro { width:calc(var(--pw) * 1.32); height:calc(var(--pw) * .578); }
+  .pn.cerebro .cb-painel-img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; }
+  .pn.cerebro .fr { position:absolute; inset:0; z-index:2; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:1em; padding:0 13%; border:0; border-radius:0; background:transparent; box-shadow:none; }
+  .pn.cerebro .fr::before, .pn.cerebro .fr::after, .pn.cerebro .fr > .ac { display:none !important; }
+  .pn.cerebro .cb-logo { width:5.04em; height:5.04em; position:relative; left:calc(-1.8em - 1mm); }
+  .pn.cerebro .cb-txt { flex:0 1 auto; max-width:58%; }
+  .pn.cerebro .cb-tag { color:#ffd36a; font-family:"Segoe UI",Arial,sans-serif; font-size:1.1em; font-weight:700; letter-spacing:.06em; text-shadow:0 1px 3px rgba(3,24,45,.95); -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
+  .pn.cerebro .cb-info { color:#ffffff; font-family:"Segoe UI",Arial,sans-serif; font-size:1.35em; font-weight:600; text-shadow:0 1px 3px rgba(3,24,45,.95); letter-spacing:0; -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision; }
+  .pn.cerebro .cb-dica { color:#ffad45; font-size:.9em; font-weight:500; text-shadow:0 1px 3px rgba(3,24,45,.95); }
+  .pn.cerebro .cb-seta { color:#39718e; text-shadow:none; }
 
-  /* menu do botão direito */
+  /* menu do botÃ£o direito */
+  /* Contraste de Sistema e Temperatura igual ao do Bitcoin: texto claro com sombra escura */
+  .pn.sysbar .ss-rot, .pn.temp .tp-rot { color:#ffd36a; text-shadow:0 1px 3px rgba(3,24,45,.95); }
+  .pn.sysbar .ss-val, .pn.temp .tp-val { color:#ffffff; text-shadow:0 1px 3px rgba(3,24,45,.95); }
+  .pn.temp .tp-un { color:#ffad45; text-shadow:0 1px 3px rgba(3,24,45,.95); }
+  .pn.sysbar .ss-cab .ic { color:#8fe6ff; }
+  .pn.sysbar .ss-bar i:not(.on):not(.ponta) { background:rgba(150,225,255,.18); }
+  .pn.temp .tp-bg { fill:rgba(5,16,36,.45); }
+  /* Fundo proprio removido para preservar os recortes transparentes das molduras PNG. */
+
   #menu-paineis { position:fixed; z-index:50; min-width:170px; padding:6px; border-radius:12px; display:none; pointer-events:auto; user-select:none;
         font:13px "Segoe UI",system-ui,sans-serif; color:#d9f6ff; background:rgba(8,22,48,.92); border:1px solid rgba(120,215,255,.4);
         box-shadow:0 10px 36px rgba(0,0,0,.55), 0 0 18px rgba(40,140,255,.25); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
@@ -182,7 +269,57 @@
   #menu-paineis .it.on .ck { background:linear-gradient(135deg,#1b8fd6,#4bdcff); border-color:#4bdcff; color:#04121f; box-shadow:0 0 8px rgba(70,200,255,.6); }
   #menu-paineis .sep { height:1px; margin:6px 4px; background:rgba(120,215,255,.2); }
 
-  /* ===== Rosto 3D (camada transparente por cima do orb; o fundo é o do orb) ===== */
+  /* ===== Rosto 3D (camada transparente por cima do orb; o fundo Ã© o do orb) ===== */
   #palco { position:fixed; inset:0; z-index:2; pointer-events:none; display:none; }
   #cena { position:absolute; left:0; top:0; width:100vw; height:100vh; display:block; border:0; pointer-events:auto; opacity:0; background:transparent; }
   #barra, #dica { display:none !important; }
+
+/* Titulos encaixados na pequena janela central superior das molduras */
+.pn.sysbar .ss-titulo, .pn.temp .tp-titulo {
+  position:absolute; z-index:4; top:8.1%; left:50%; transform:translateX(-50%);
+  width:58%; text-align:center; font-size:calc(var(--pw) * .0341); line-height:1;
+  font-weight:800; letter-spacing:.12em; color:#dff8ff;
+  white-space:nowrap; overflow:hidden; text-overflow:clip;
+  text-shadow:0 1px 3px #061326,0 0 5px rgba(70,200,255,.45);
+  pointer-events:none;
+}
+.pn.sysbar .ss-titulo { top:12%; }
+.pn.resultado .rs-conteudo { inset:2% 5% 5%; gap:.28em; justify-content:flex-start; }
+.pn.resultado .rs-titulo {
+  position:absolute; top:12%; left:50%; transform:translateX(-50%);
+  width:58%; text-align:center; font-size:calc(var(--pw) * .0341); letter-spacing:.12em;
+  line-height:1; white-space:nowrap; color:#e9faff;
+}
+.pn.resultado .rs-icones {
+  position:absolute; inset:24% 7% 10%; width:auto; height:auto;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr); gap:.45em;
+  align-items:center; justify-items:center; margin:0;
+}
+.pn.resultado .rs-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.42em; min-width:0; }
+.pn.resultado .rs-item img { width:3.5em; height:3.5em; object-fit:contain; }
+.pn.resultado .rs-item span { font-size:.48em; letter-spacing:.055em; text-align:center; white-space:nowrap; }
+
+
+
+/* AJUSTE GLOBAL: botões 5% menores com retorno animado no hover */
+button {
+  scale: .95;
+  transition: scale .2s cubic-bezier(.2,.8,.2,1) !important;
+}
+button:not(:disabled):hover {
+  scale: 1;
+}
+
+/* Reator visual: substitui o rosto holográfico enquanto a sessão está ativa. */
+#reator-palco { background:transparent !important; background-color:rgba(0,0,0,0) !important; position:fixed; inset:0; z-index:3; display:none; opacity:0;
+  pointer-events:none; transition:opacity 1s ease; }
+#reator-palco.visivel { display:block; opacity:1; }
+#reator-cena { background:transparent !important; background-color:rgba(0,0,0,0) !important; position:absolute; inset:0; width:100%; height:100%;
+  display:block; border:0; background:transparent; pointer-events:auto; }
+
+
+/* Novo reator: o canvas do orbe fica invisivel, mas continua recebendo cliques e arrasto */
+#c { opacity:0 !important; }
+#reator-palco { pointer-events:none; }
+#reator-cena { inset:auto; width:1600px; height:960px; pointer-events:none; transform-origin:50% 50%; }

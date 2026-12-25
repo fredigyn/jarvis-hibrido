@@ -7,8 +7,10 @@
   const botao = document.getElementById('vt-botao');
   const nota = document.getElementById('vt-nota');
   const mudo = document.getElementById('vt-mudo');
+  const micAberto = document.getElementById('vt-mic-aberto');
   const cancelar = document.getElementById('vt-cancelar');
-  if (!api || !caixa || !botao || !mudo || !cancelar) return;
+  const configuracoes = document.getElementById('vt-configuracoes');
+  if (!api || !caixa || !botao || !mudo || !micAberto || !cancelar || !configuracoes) return;
   const anelCaixa = botao.parentElement;
 
   let ocupado = false;
@@ -124,7 +126,7 @@
     if (nota.dataset.hover === '1') { nota.dataset.hover = ''; nota.classList.remove('show'); }
   });
   // Legenda com o nome do botão sob o mouse.
-  [botao, mudo, cancelar].forEach((b) => {
+  [botao, mudo, micAberto, cancelar, configuracoes].forEach((b) => {
     b.addEventListener('mouseenter', () => { if (!ocupado) { dizer(b.dataset.nome, 0); nota.dataset.hover = '1'; } });
     b.addEventListener('mouseleave', () => { if (nota.dataset.hover === '1') { nota.dataset.hover = ''; nota.classList.remove('show'); } });
   });
@@ -152,7 +154,22 @@
   window.addEventListener('blur', () => falar(false));
   // Se a conversa acabar com o botao pressionado, solta o estado visual.
   api.on('status', (v) => { if (!v || v.status === 'off') { falando = false; mudo.classList.remove('falando'); } });
+  micAberto.addEventListener('click', () => {
+    if (!conectado()) return;
+    api.alternarMicrofoneAberto();
+  });
+  api.on('mic-open', (ativo) => {
+    const aberto = !!ativo;
+    micAberto.classList.toggle('aberto', aberto);
+    mudo.classList.toggle('modo-aberto', aberto);
+    micAberto.setAttribute('aria-pressed', aberto ? 'true' : 'false');
+    micAberto.dataset.nome = aberto ? 'Desativar microfone aberto' : 'Ativar microfone aberto';
+    micAberto.title = micAberto.dataset.nome;
+    micAberto.setAttribute('aria-label', micAberto.dataset.nome);
+  });
   cancelar.addEventListener('click', () => { if (conectado()) api.interromper(); });
+  // O botão dedicado de configurações abre o mesmo menu do clique direito no orbe.
+  configuracoes.addEventListener('click', () => api.menu());
 
   // Cancelar só fica ativo enquanto o Jarvis está executando uma tarefa no cérebro web.
   api.on('status', (v) => { cancelar.disabled = !v || v.status === 'off'; });

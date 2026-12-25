@@ -125,11 +125,11 @@ body[data-painel="aberto"] #vertela {
   100% { transform: scale(1.35); opacity: 0; }
 }
 
-/* botões pequenos: mutar microfone e cancelar tarefa */
+/* Botões da barra com o mesmo diâmetro do botão de print: 57 px. */
 .vt-mini {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 57px;
+  height: 57px;
   padding: 0;
   margin: 0;
   display: grid;
@@ -139,12 +139,12 @@ body[data-painel="aberto"] #vertela {
   background: rgba(4, 17, 26, 0.8);
   color: #8eeaff;
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.9;
   filter: drop-shadow(0 0 4px rgba(70, 205, 255, 0.3));
   transition: opacity 0.18s ease, filter 0.18s ease, transform 0.12s ease, border-color 0.18s ease, color 0.18s ease;
   -webkit-app-region: no-drag;
 }
-.vt-mini svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.vt-mini svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .vt-mini:hover:not(:disabled) { opacity: 1; filter: drop-shadow(0 0 8px rgba(90, 225, 255, 0.65)); }
 .vt-mini:active:not(:disabled) { transform: scale(0.93); }
 .vt-mini:focus-visible { outline: 2px solid rgba(130, 235, 255, 0.8); outline-offset: 2px; }
@@ -235,10 +235,24 @@ body[data-painel="aberto"] #vertela {
 .vt-mini svg { position: relative; z-index: 1; }
 #vt-mudo::before { background-image: url("mudo.png"); }
 #vt-cancelar::before { background-image: url("cancelar.png"); }
+#vt-configuracoes::before { background-image: url("configuracoes.png"); background-size: 118% 118%; }
+#vt-configuracoes svg { display: none; }
 
-/* mutar: só o traço na diagonal fica por cima da arte; mudo = anel laranja */
-#vt-mudo { opacity: 0.9; }
+/* Microfone aberto: mesma área de 57 px dos demais; arte ampliada para igualar o diâmetro visual. */
+#vt-mic-aberto { box-sizing: border-box; width: 57px; height: 57px; min-width: 57px; min-height: 57px; padding: 0; color: #9cecff; opacity: .9; border: 0; filter: none; animation: none; }
+#vt-mic-aberto::before { background: url("mic-aberto.png") center / 118% 118% no-repeat; opacity: 1; transform: none; filter: brightness(1); transition: filter .18s ease; }
+#vt-mic-aberto:hover { filter: drop-shadow(0 0 8px rgba(90, 225, 255, .55)); }
+#vt-mic-aberto:hover::before { filter: brightness(1.12); }
+#vt-mic-aberto svg { display: none; }
+#vt-mic-aberto.aberto { opacity: 1; border: 0; filter: none; animation: none; }
+#vt-mic-aberto.aberto::before { opacity: 1; transform: none; animation: none; }
+#vt-mic-aberto.aberto svg { display: none; }
+
+/* Apertar para falar: opacidade total normalmente; reduzida quando o microfone aberto assume. */
+#vt-mudo { opacity: .9; transition: opacity .18s ease, filter .18s ease; }
 #vt-mudo:hover { opacity: 1; }
+#vt-mudo.modo-aberto { opacity: .6; filter: grayscale(.8) brightness(.75); }
+#vt-mudo.modo-aberto:hover { opacity: .65; }
 #vt-mudo svg path:not(.vt-corte) { display: none; }
 #vt-mudo svg { width: 30px; height: 30px; stroke-width: 2.6; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)); }
 #vt-mudo.falando { color: #ffffff; }
@@ -246,6 +260,6 @@ body[data-painel="aberto"] #vertela {
 
 /* Interromper: a arte já traz o X; disponível durante a conversa */
 #vt-cancelar svg { display: none; }
-#vt-cancelar:not(:disabled) { opacity: 1; }
+#vt-cancelar:not(:disabled) { opacity: .9; }
 #vt-cancelar:disabled { opacity: 0.3; }
 #vt-cancelar:disabled::before { filter: grayscale(0.85) brightness(0.7); }

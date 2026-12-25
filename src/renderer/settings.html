@@ -25,7 +25,16 @@
     .row-info { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: #8d96b0; }
     .row-info button { padding: 4px 10px; font-size: 12px; }
     #message { flex: 1; font-size: 12px; color: #8d96b0; }
-  </style>
+  
+/* AJUSTE GLOBAL: botões 5% menores com retorno animado no hover */
+button {
+  scale: .95;
+  transition: scale .2s cubic-bezier(.2,.8,.2,1) !important;
+}
+button:not(:disabled):hover {
+  scale: 1;
+}
+</style>
 </head>
 <body>
   <h1>Configurações</h1>
@@ -48,6 +57,20 @@
     <div class="row-info"><span id="count"></span><button type="button" id="restore">Restaurar padrão</button></div>
 
     <h2>Voz</h2>
+    <label>Provedor de voz
+      <select name="voiceMode">
+        <option value="gemini">Voz pronta do Gemini</option>
+        <option value="clonada">Voz clonada local (XTTS)</option>
+        <option value="fish">Fish Audio</option>
+        <option value="elevenlabs">ElevenLabs</option>
+      </select>
+    </label>
+    <p>Também pode trocar rapidamente pelo menu do botão direito no orb.</p>
+    <label>Chave da API Fish Audio<input name="fishApiKey" type="password" autocomplete="off" placeholder="não definida"></label>
+    <label>ID da voz Fish Audio<input name="fishVoiceId" spellcheck="false" placeholder="ID da voz clonada (opcional)"></label>
+    <label>Chave da API ElevenLabs<input name="elevenLabsApiKey" type="password" autocomplete="off" placeholder="não definida"></label>
+    <label>ID da voz ElevenLabs<input name="elevenLabsVoiceId" spellcheck="false" placeholder="ID da voz no ElevenLabs"></label>
+    <p>As chaves são guardadas protegidas pelo Windows. O ID identifica a voz que o serviço deve usar.</p>
     <label>Servidor de voz
       <select name="voiceServer">
         <option value="auto">Automático (OpenCode, depois Google)</option>
@@ -70,7 +93,7 @@
 
     <h2>Janela</h2>
     <label>Tamanho do orbe
-      <select name="orbSize"><option value="1">1 · Mínimo</option><option value="2">2 · Pequeno</option><option value="3">3 · Médio</option><option value="3.5">3,5 · Médio-grande</option><option value="4">4 · Grande</option><option value="5">5 · Máximo</option></select>
+      <select name="orbSize"><option value="1">1 · Mínimo</option><option value="2">2 · Pequeno</option><option value="3">3 · Médio</option><option value="3.5">3,5 · Médio-grande</option><option value="4">4 · Grande</option><option value="4.5">4,5 · Muito grande</option><option value="5">5 · Máximo</option><option value="5.5">5,5 · Extra</option></select>
     </label>
     <label class="check"><input type="checkbox" name="alwaysOnTop"> Sempre no topo</label>
     <p>Desligado, o Jarvis fica no fundo: atrás das outras janelas, sobre o papel de parede.</p>
@@ -78,6 +101,7 @@
 
     <footer>
       <span id="message"></span>
+      <button type="button" id="testVoice">Testar voz</button>
       <button type="button" id="test">Testar OpenCode</button>
       <button type="submit" class="primary">Salvar</button>
     </footer>

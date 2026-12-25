@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" style="background:transparent!important;background-color:rgba(0,0,0,0)!important">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis Orb + Rosto</title>
 <link rel="stylesheet" href="avatar-rosto.css">
 </head>
-<body>
+<body style="background:transparent!important;background-color:rgba(0,0,0,0)!important">
 <canvas id="c" aria-label="Orb de voz do Jarvis"></canvas>
-<div id="palco"><iframe id="cena" title="Rosto holográfico do Jarvis" allow="autoplay"></iframe></div>
+<div id="palco"><iframe id="cena" title="Rosto holográfico do Jarvis" allow="autoplay" allowtransparency="true" style="background:transparent!important;background-color:rgba(0,0,0,0)!important"></iframe></div>
+<div id="reator-palco" aria-label="Reator do Jarvis"><iframe id="reator-cena" title="Reator do Jarvis" allow="autoplay" allowtransparency="true" style="background:transparent!important;background-color:transparent!important"></iframe></div>
 <div id="dica"></div>
 <div id="barra">
   <button id="bFrag"></button><button id="bRep" class="on"></button><button id="bEsc"></button>
@@ -22,6 +23,7 @@
 <div id="menu-paineis" role="menu"></div>
 <script src="avatar-paineis.js"></script>
 <script src="avatar-sintetizador.js"></script>
-<script src="rosto-holo.js"></script>
+<script src="avatar-reator.js"></script>
 </body>
 </html>
+

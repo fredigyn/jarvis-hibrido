@@ -38,7 +38,7 @@ O Jarvis suporta uma **voz clonada local** gerada pelo servidor `servidor-voz.py
 
 ## 3. Separando as coisas: modo Gemini × voz clonada
 
-- O **Gemini Live** continua sendo quem ouve o microfone e entende a conversa; quando o modo de voz é *clonada*, o Jarvis ignora o áudio do Gemini e fala o **texto** da resposta com a voz local, frase por frase, em streaming.
+- O **Gemini Live** continua sendo quem ouve o microfone e entende a conversa. Quando o provedor selecionado é XTTS, Fish Audio ou ElevenLabs, o Jarvis ignora o áudio do Gemini e envia o **texto** da resposta ao provedor escolhido, frase por frase, em streaming.
 - O servidor XTTS é iniciado sozinho pelo app (`src/main/voz-clonada.js`) quando a voz clonada está ligada. Ele procura:
   - `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\venv\Scripts\python.exe`
   - `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\servidor-voz.py`
@@ -49,7 +49,10 @@ O Jarvis suporta uma **voz clonada local** gerada pelo servidor `servidor-voz.py
 - Variáveis aceitas: `VOZ_RAIZ` (pasta base; padrão `C:\JARVIS-HIBRIDO-VOZ-CLONADA`) e `VOZ_PORTA` (padrão `8130`).
 - Quem já usava a pasta antiga `C:\OPEN-JARVIS-VOZ-CLONADA` não precisa mover nada: o app e o servidor procuram primeiro a pasta nova e usam a antiga como reserva.
 - Se o servidor não existir, não iniciar ou demorar além da conta, a resposta sai com a **voz do Gemini**. O log fica em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\log-servidor-app.txt`.
-- Para trocar: botão direito → **🗣️ Voz do Jarvis** → **Voz clonada (neste computador)** ou **Voz pronta do Gemini**. Numa instalação nova o padrão é a **voz pronta do Gemini**; a voz clonada é opcional e se ativa nesse menu.
+- Para trocar: botão direito → **🗣️ Voz do Jarvis** → Gemini, XTTS local, Fish Audio ou ElevenLabs. Numa instalação nova o padrão continua sendo a **voz pronta do Gemini**.
+- Para cadastrar as APIs: botão direito → **🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**. As chaves Fish Audio e ElevenLabs são guardadas localmente com proteção DPAPI do Windows. O ID Fish é opcional; o ID ElevenLabs é obrigatório.
+- Na janela de Configurações, **Testar voz** gera e reproduz a mesma frase curta no provedor selecionado. Assim você pode alternar entre Fish e ElevenLabs e comparar a naturalidade e a fluidez.
+- A integração usa PCM mono a 24 kHz, o mesmo formato que o reprodutor do orbe já consome. Fish Audio usa o modelo `s3-pro`; ElevenLabs usa `eleven_multilingual_v2`.
 
 ### Estrutura de pastas esperada pelo servidor
 
@@ -149,7 +152,7 @@ Invoke-RestMethod http://127.0.0.1:8130/saude
 
 ## 5. Alternativas mais simples: Fish Audio e ElevenLabs
 
-Se você não quer instalar Python/GPU nem treinar modelo, existem serviços online de clonagem de voz. **Eles não estão integrados ao Jarvis Híbrido hoje** — o Jarvis só fala pelo Gemini Live ou pelo servidor XTTS local. Ou seja: nesses serviços você geraria os áudios por fora; para o Jarvis usar essa voz automaticamente seria preciso exportar os arquivos ou desenvolver uma integração nova.
+Se você não quer instalar Python/GPU nem treinar modelo, existem serviços online de clonagem de voz. **Fish Audio e ElevenLabs agora têm integração direta com o Jarvis Híbrido**: o app envia cada frase em streaming e reproduz o PCM no mesmo caminho de áudio do orbe. Configure as chaves em **botão direito → 🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…** e selecione o provedor no mesmo menu. Use **Testar voz** para ouvir a frase de comparação antes de ativar a conversa.
 
 As cotas gratuitas abaixo foram conferidas nas páginas oficiais em **dezembro de 2026** e podem mudar; confirme antes de contar com elas.
 
@@ -174,6 +177,6 @@ As cotas gratuitas abaixo foram conferidas nas páginas oficiais em **dezembro d
 
 ## 7. Resumo em uma frase
 
-**Para começar hoje:** use a voz pronta do Gemini Live — já é muito boa e não exige nada. **Se quiser um timbre específico:** siga o caminho local com XTTS v2 da seção 4 (foi assim que a voz treinada deste projeto nasceu) ou, para algo mais simples e pontual, teste Fish Audio/ElevenLabs por fora, lembrando que as cotas grátis são mensais e que eles ainda não falam dentro do Jarvis.
+**Para começar hoje:** use a voz pronta do Gemini Live. Se quiser um timbre específico sem manter um servidor local, configure Fish Audio ou ElevenLabs no menu do botão direito e compare pelo botão **Testar voz**. O XTTS v2 continua disponível como opção local.
 
 Voltar ao [README.md](README.md) · Ver o [LEIA-ME.md](LEIA-ME.md) · Mapa para agentes em [AGENTS.md](AGENTS.md).

@@ -7,6 +7,7 @@
  */
 
 const http = require('node:http');
+const fs = require('node:fs');
 const os = require('node:os');
 const { execFile } = require('node:child_process');
 
@@ -72,7 +73,6 @@ async function getCotacoes() {
 /* Sistema (processador, RAM, placa de vídeo, temperaturas)           */
 /* ------------------------------------------------------------------ */
 let cpuAnt = null;
-
 function amostraCpu() {
   let idle = 0;
   let total = 0;
@@ -141,24 +141,51 @@ async function lerGpu() {
   return d;
 }
 
-// Sensor térmico do Windows (não precisa ser administrador). Atualiza a cada 8 s.
-let tempPcCache = { ts: 0, v: null };
-async function lerTempPc() {
-  if (Date.now() - tempPcCache.ts < 8000) return tempPcCache.v;
-  const out = await rodarCmd(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      '(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | Measure-Object -Property HighPrecisionTemperature -Maximum).Maximum',
-    ],
-    8000,
-  );
-  const n = out ? parseFloat(out.trim().replace(',', '.')) : NaN;
-  const v = isFinite(n) && n > 2000 ? n / 10 - 273.15 : tempPcCache.v;
-  tempPcCache = { ts: Date.now(), v };
-  return v;
+// Sensores térmicos do Windows (não precisa ser administrador). Atualiza a cada 8 s.
+let tempsCache = { ts: 0, cpu: null, pc: null };
+async function lerTemperaturas() {
+  if (Date.now() - tempsCache.ts < 8000) return { tempCpu: tempsCache.cpu, tempPc: tempsCache.pc };
+  const ps = [
+    '$tz = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation -ErrorAction SilentlyContinue | ForEach-Object { [PSCustomObject]@{ n = [string]$_.Name; t = [double]$_.HighPrecisionTemperature } })',
+    '$hm = @()',
+    'foreach ($ns in @("root/LibreHardwareMonitor", "root/OpenHardwareMonitor")) { $hm += @(Get-CimInstance -Namespace $ns -ClassName Sensor -Filter "SensorType=\'Temperature\'" -ErrorAction SilentlyContinue | ForEach-Object { [PSCustomObject]@{ n = [string]$_.Name; p = [string]$_.Parent; v = [double]$_.Value } }) }',
+    '[PSCustomObject]@{ tz = $tz; hm = $hm } | ConvertTo-Json -Depth 3 -Compress',
+  ].join('; ');
+  const out = await rodarCmd('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], 8000);
+  let cpu = tempsCache.cpu;
+  let pc = tempsCache.pc;
+  if (out) {
+    try {
+      const parsed = JSON.parse(out.trim());
+      const hm = Array.isArray(parsed.hm) ? parsed.hm : parsed.hm ? [parsed.hm] : [];
+      const tz = Array.isArray(parsed.tz) ? parsed.tz : parsed.tz ? [parsed.tz] : [];
+
+      const hmCpu = hm.find((s) => /cpu|package|core|tctl|tdie/i.test(`${s.n} ${s.p}`) && isFinite(s.v) && s.v >= 15 && s.v <= 115);
+      const hmSys = hm.find((s) => /system|motherboard|mainboard|chipset|pch|ambient|acpi/i.test(`${s.n} ${s.p}`) && isFinite(s.v) && s.v >= 15 && s.v <= 115);
+
+      const zonas = tz
+        .map((z) => ({ n: String(z.n || ''), c: isFinite(Number(z.t)) && Number(z.t) > 2000 ? Number(z.t) / 10 - 273.15 : NaN }))
+        .filter((z) => isFinite(z.c) && z.c >= 15 && z.c <= 115);
+
+      if (hmCpu) {
+        cpu = hmCpu.v;
+      } else if (zonas.length > 0) {
+        const tzCpu = zonas.find((z) => /cpu|proc|pkg|core/i.test(z.n));
+        cpu = tzCpu ? tzCpu.c : Math.max(...zonas.map((z) => z.c));
+      }
+
+      if (hmSys) {
+        pc = hmSys.v;
+      } else if (zonas.length > 1) {
+        const tzSys = zonas.find((z) => !/cpu|proc|pkg|core/i.test(z.n));
+        pc = tzSys ? tzSys.c : Math.min(...zonas.map((z) => z.c));
+      } else {
+        pc = null;
+      }
+    } catch { /* mantém cache anterior */ }
+  }
+  tempsCache = { ts: Date.now(), cpu, pc };
+  return { tempCpu: cpu, tempPc: pc };
 }
 
 let sisCache = { ts: 0, d: null };
@@ -175,7 +202,15 @@ async function getSistema() {
       const cpu = usoCpu();
       const total = os.totalmem();
       const livre = os.freemem();
-      const [gpu, tempPc] = await Promise.all([lerGpu(), lerTempPc()]);
+      const [gpu, temps] = await Promise.all([lerGpu(), lerTemperaturas()]);
+      let disco = null;
+      try {
+        const drive = (process.env.SystemDrive || 'C:').replace(/\\+$/, '');
+        const s = fs.statfsSync(`${drive}\\`);
+        const totalGb = (s.blocks * s.bsize) / 2 ** 30;
+        const livreGb = (s.bavail * s.bsize) / 2 ** 30;
+        disco = { unidade: drive, livreGb, totalGb, uso: totalGb > 0 ? (1 - livreGb / totalGb) * 100 : 0 };
+      } catch { /* sem leitura de disco */ }
       const modelo = (os.cpus()[0] && os.cpus()[0].model) || '';
       const d = {
         cpu: {
@@ -184,8 +219,10 @@ async function getSistema() {
           threads: os.cpus().length,
         },
         ram: { usada: (total - livre) / 2 ** 30, total: total / 2 ** 30, uso: (1 - livre / total) * 100 },
+        disco,
         gpu,
-        tempPc,
+        tempCpu: temps.tempCpu,
+        tempPc: temps.tempPc,
         ts: Date.now(),
       };
       sisCache = { ts: Date.now(), d };

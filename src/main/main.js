@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -33,6 +33,7 @@ const { VOICES } = require('./voices');
 const { PERSONALIDADE_PADRAO } = require('./personalidade');
 const { iniciarPainelServer, pararPainelServer } = require('./painel-server');
 const { VozClonada } = require('./voz-clonada');
+const { VozApi } = require('./voz-api');
 const { CEREBROS, resolverCerebro } = require('./cerebros');
 const { limparPedido } = require('./seguranca');
 const { criarDesktopCommander } = require('./desktop-commander');
@@ -50,7 +51,9 @@ const ORB_SIZES = [
   { label: '3 · Médio', value: 3 },
   { label: '3,5 · Médio-grande', value: 3.5 },
   { label: '4 · Grande', value: 4 },
-  { label: '5 · Máximo', value: 5 }
+  { label: '4,5 · Muito grande', value: 4.5 },
+  { label: '5 · Máximo', value: 5 },
+  { label: '5,5 · Extra', value: 5.5 }
 ];
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -61,11 +64,13 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 // Todo o app (janela, rosto holografico, paineis) usa a placa de video integrada; a RTX 4060 fica livre para o servidor da voz clonada.
-app.commandLine.appendSwitch('force_low_power_gpu');
+app.commandLine.appendSwitch('force_high_performance_gpu');   // TESTE de fluidez: usa a RTX 4060 (antes: force_low_power_gpu)
 app.setAppUserModelId('local.jarvis.hibrido');
 
 let store, opencode, cerebroOpencode, live, voz, orb, settingsWin, tray;
 let muted = false;
+let micOpen = false;
+let pttActive = false;
 let running = 0;
 let marcarFala = false; let marcarAudio = false; // só para o registro: mede quanto o Gemini e a voz levam depois do resultado
 let calarGemini = 0; // até esta hora (ms) a fala do Gemini é descartada: a resposta já foi lida direto, sem repetir
@@ -146,7 +151,7 @@ let teclasMic = null;
 function atualizarTeclasMic() {
   if (!teclasMic) {
     const { criarTeclasMic } = require('./teclas-mic');
-    teclasMic = criarTeclasMic((apertado) => { if (live.status === 'on') setMuted(!apertado); }, (...a) => log(...a));
+    teclasMic = criarTeclasMic((apertado) => { if (live.status === 'on') setPttActive(apertado); }, (...a) => log(...a));
   }
   if (live.status === 'on') teclasMic.iniciar();
   else teclasMic.parar();
@@ -246,6 +251,7 @@ function createOrb() {
     hasShadow: false, skipTaskbar: true, show: false, title: 'Jarvis Híbrido',
     backgroundColor: '#00000000', roundedCorners: false
   }, 'orb.js', 'orb.html');
+  orb.setBackgroundColor('#00000000');
   applyOnTop();
   orb.setIgnoreMouseEvents(true, { forward: true });
   orb.once('ready-to-show', () => { orb.show(); vigia.vigiar(); });
@@ -295,8 +301,15 @@ function applyLoginItem() {
 }
 
 function toggleConversation() {
-  if (live.status === 'off') { dc.iniciar(); muted = true; toOrb('mute', true); live.start(); }   // apertar para falar: comeca com o microfone fechado
-  else live.stop();
+  if (live.status === 'off') {
+    micOpen = false;
+    pttActive = false;
+    dc.iniciar();
+    muted = true;
+    toOrb('mic-open', false);
+    toOrb('mute', true);
+    live.start();
+  } else live.stop();
 }
 
 function setMuted(value) {
@@ -305,10 +318,45 @@ function setMuted(value) {
   toOrb('mute', muted);
 }
 
+function configurarVoz() {
+  if (voz) voz.shutdown();
+  const mode = store.get('voiceMode');
+  if (mode === 'clonada') {
+    voz = new VozClonada({ onAudio: (data) => { if (ignorarSaidaVoz) return; if (marcarAudio) { marcarAudio = false; log('primeiro áudio (voz clonada)'); } toOrb('audio', data); }, log });
+    voz.setEnabled(true);
+  } else if (mode === 'fish' || mode === 'elevenlabs') {
+    voz = new VozApi({ getSettings: () => ({
+      voiceMode: store.get('voiceMode'), fishApiKey: store.get('fishApiKey'), fishVoiceId: store.get('fishVoiceId'),
+      elevenLabsApiKey: store.get('elevenLabsApiKey'), elevenLabsVoiceId: store.get('elevenLabsVoiceId')
+    }), onAudio: (data) => { if (!ignorarSaidaVoz) toOrb('audio', data); }, log });
+    voz.setEnabled(true);
+  } else voz = null;
+}
+
+function setVoiceMode(mode) {
+  if (!['gemini', 'clonada', 'fish', 'elevenlabs'].includes(mode)) return;
+  store.set({ voiceMode: mode });
+  configurarVoz();
+  if (live && live.status !== 'off') { live.stop(); live.start(); }
+}
+
+function setPttActive(active) {
+  pttActive = !!active;
+  if (live.status === 'on') setMuted(!(micOpen || pttActive));
+}
+
+function toggleMicOpen() {
+  if (live.status !== 'on') return;
+  micOpen = !micOpen;
+  setMuted(!(micOpen || pttActive));
+  toOrb('mic-open', micOpen);
+  log('microfone aberto', micOpen ? 'ativado' : 'desativado');
+}
+
 function openSettings() {
   if (settingsWin) return settingsWin.focus();
   settingsWin = secureWindow({
-    width: 560, height: 760, title: 'Jarvis Híbrido — Configurações',
+    width: 560, height: 900, title: 'Jarvis Híbrido — Configurações',
     autoHideMenuBar: true, backgroundColor: '#0b0d12'
   }, 'settings.js', 'settings.html');
   settingsWin.setMenu(null);
@@ -411,6 +459,7 @@ async function showMenu() {
     if (live.status !== 'off') { live.stop(); live.start(); }
   };
   const cerebroAtual = resolverCerebro(store.get('cerebro'));
+  const voiceMode = store.get('voiceMode');
   // Com o OpenCode ativo, o menu também mostra a sessão e permite criar/escolher outra.
   let sessionItems = [];
   if (cerebroAtual === 'opencode') {
@@ -455,12 +504,14 @@ async function showMenu() {
     { label: '🔮 Tamanho do orbe', submenu: ORB_SIZES.map((o) => ({
       label: o.label, type: 'radio', checked: (Number(store.get('orbSize')) || 5) === o.value, click: () => setOrbSize(o.value) })) },
     { label: '🗣️ Voz do Jarvis', submenu: [
-      { label: `Estado: ${voz.enabled ? (voz.ready ? 'voz clonada pronta' : 'voz clonada carregando…') : 'voz clonada desligada'}`, enabled: false },
+      { label: `Estado: ${voiceMode === 'gemini' ? 'voz pronta do Gemini' : voiceMode === 'clonada' ? (voz && voz.ready ? 'voz clonada pronta' : 'voz clonada carregando…') : (voz && voz.ready ? 'API configurada' : 'API sem chave ou indisponível')}`, enabled: false },
       { type: 'separator' },
-      ...[['clonada', 'Voz clonada (neste computador)'], ['gemini', 'Voz pronta do Gemini']].map(([value, label]) => ({
-        label, type: 'radio', checked: store.get('voiceMode') === value,
-        click: () => { store.set({ voiceMode: value }); voz.setEnabled(value === 'clonada'); }
-      }))
+      ...[['gemini', 'Voz pronta do Gemini'], ['clonada', 'Voz clonada (neste computador)'], ['fish', 'Fish Audio'], ['elevenlabs', 'ElevenLabs']].map(([value, label]) => ({
+        label, type: 'radio', checked: voiceMode === value,
+        click: () => setVoiceMode(value)
+      })),
+      { type: 'separator' },
+      { label: '🔑 Configurar APIs de Voz…', click: openSettings }
     ] },
     { label: '🎵 Voz do Gemini', submenu: VOICES.map((v) => ({ label: `${v.label} - ${v.tone}`, type: 'radio', checked: store.get('voiceName') === v.id, click: choose('voiceName', v.id) })) },
     { label: '🚀 Iniciar com o Windows', type: 'checkbox', checked: store.get('startWithWindows'),
@@ -538,8 +589,13 @@ function registerIpc() {
     } else lidosDireto.delete(payload.id); // voz clonada não está pronta: o Gemini lê no caminho normal
   });
   onOrb('tela:ver', () => verTela('painel').catch((e) => log('ver_tela', e.stack)));
-  onOrb('mic:alternar', () => { if (live.status !== 'off') setMuted(!muted); });
-  onOrb('mic:segurar', (ativo) => { if (live.status !== 'off') setMuted(!ativo); });   // apertar para falar: segurando = aberto, soltou = fechado
+  onOrb('mic:alternar', () => {
+    if (live.status === 'off') return;
+    if (!muted) { micOpen = false; toOrb('mic-open', false); }
+    setMuted(!muted);
+  });
+  onOrb('mic:aberto', toggleMicOpen);
+  onOrb('mic:segurar', (ativo) => { if (live.status !== 'off') setPttActive(ativo); });   // apertar para falar: segurando = aberto, soltou = fechado
   onOrb('tarefa:cancelar', () => { if (running > 0) cancelarTarefas(); });
   onOrb('voz:interromper', interromperTudo);
   ipcMain.handle('orb:config', (e) => from(orb, e)
@@ -556,7 +612,7 @@ function registerIpc() {
   ipcMain.handle('settings:save', (e, patch) => {
     if (!from(settingsWin, e) || !patch) return false;
     const clean = {};
-    for (const key of ['voiceServer', 'voiceName', 'model', 'serverUrl', 'workdir', 'micDeviceId', 'serverPassword', 'googleApiKey']) {
+    for (const key of ['voiceServer', 'voiceName', 'model', 'serverUrl', 'workdir', 'micDeviceId', 'serverPassword', 'googleApiKey', 'fishApiKey', 'fishVoiceId', 'elevenLabsApiKey', 'elevenLabsVoiceId']) {
       if (typeof patch[key] === 'string') clean[key] = patch[key].trim();
     }
     // Personalidade: texto livre; igual ao padrão ou vazio = guarda vazio (usa o padrão).
@@ -565,6 +621,7 @@ function registerIpc() {
       clean.personalidade = texto === PERSONALIDADE_PADRAO ? '' : texto;
     }
     for (const key of ['alwaysOnTop', 'startWithWindows']) if (typeof patch[key] === 'boolean') clean[key] = patch[key];
+    if (['gemini', 'clonada', 'fish', 'elevenlabs'].includes(patch.voiceMode)) clean.voiceMode = patch.voiceMode;
     if (clean.serverUrl && !/^https?:\/\//i.test(clean.serverUrl)) clean.serverUrl = 'http://' + clean.serverUrl;
     const orbSize = Number(patch.orbSize);
     if (ORB_SIZES.some((o) => o.value === orbSize)) clean.orbSize = orbSize;
@@ -572,6 +629,7 @@ function registerIpc() {
     if ((clean.workdir !== undefined && clean.workdir !== store.get('workdir'))
       || ('serverUrl' in clean && clean.serverUrl !== store.get('serverUrl'))) clean.sessionId = '';
     store.set(clean);
+    if ('voiceMode' in clean || 'fishApiKey' in clean || 'fishVoiceId' in clean || 'elevenLabsApiKey' in clean || 'elevenLabsVoiceId' in clean) configurarVoz();
     if (clean.orbSize) toOrb('orb-size', clean.orbSize);
     opencode.server = null;
     applyOnTop();
@@ -579,6 +637,14 @@ function registerIpc() {
     live.stop();
     toOrb('config', { micDeviceId: store.get('micDeviceId') });
     return true;
+  });
+  ipcMain.handle('settings:test-voice', async (e, text) => {
+    if (!from(settingsWin, e)) return null;
+    if (!voz || typeof voz.preview !== 'function') return { ok: false, message: 'Selecione Fish Audio ou ElevenLabs em Provedor de voz.' };
+    try {
+      const audio = await voz.preview(String(text || 'Olá! Esta é uma demonstração da voz do Jarvis.'));
+      return { ok: true, audio: audio.toString('base64') };
+    } catch (err) { return { ok: false, message: err.message }; }
   });
   ipcMain.handle('settings:test', async (e) => {
     if (!from(settingsWin, e)) return null;
@@ -598,7 +664,14 @@ function registerIpc() {
 function wireVoice() {
   live.on('status', (s) => {
         atualizarEsc();
-if (s.status === 'off' && voz) voz.stop();
+if (s.status === 'off') {
+      micOpen = false;
+      pttActive = false;
+      muted = true;
+      toOrb('mic-open', false);
+      toOrb('mute', true);
+      if (voz) voz.stop();
+    }
     if (s.status === 'off') dc.parar();
     toOrb('status', s);
   });
@@ -671,8 +744,7 @@ if (!app.requestSingleInstanceLock()) {
     opencode = new OpenCode(() => ({ url: store.get('serverUrl'), password: store.get('serverPassword') }));
     cerebroOpencode = criarCerebroOpenCode({ opencode, store, askPermission, log });
     live = new LiveSession({ opencode, settings: store });
-    voz = new VozClonada({ onAudio: (data) => { if (ignorarSaidaVoz) return; if (marcarAudio) { marcarAudio = false; log('primeiro áudio (voz clonada)'); } toOrb('audio', data); }, log });
-    if (store.get('voiceMode') === 'clonada') voz.setEnabled(true);
+    configurarVoz();
     wireVoice();
     registerIpc();
     createOrb();
@@ -702,3 +774,4 @@ if (!app.requestSingleInstanceLock()) {
     pararPainelServer();
   });
 }
+

@@ -68,8 +68,13 @@ Para diagnosticar uma conexão, abra o menu com o botão direito e escolha **�
 
 O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (página web ou OpenCode) e encerra o estado de trabalho. No cérebro web ele também aperta o botão de parar do site; no OpenCode ele interrompe o turno no servidor local. Ele não desfaz uma ação que o Desktop Commander já tenha concluído.
 
-## Voz clonada (e separação de GPU)
+## Voz do Jarvis (Gemini, XTTS, Fish Audio e ElevenLabs)
 
+- Para trocar o provedor: botão direito no orbe → **🗣️ Voz do Jarvis**. Estão disponíveis Gemini, XTTS local, Fish Audio e ElevenLabs.
+- Para cadastrar as APIs: botão direito → **🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**. Informe a chave da Fish Audio e/ou da ElevenLabs; para ElevenLabs também informe o ID da voz. Na Fish Audio, o ID da voz clonada é opcional.
+- Use **Testar voz** na janela de Configurações para ouvir uma frase de demonstração. Troque o provedor e repita a mesma frase para comparar os dois serviços.
+- As chaves são armazenadas no arquivo local de configurações com proteção DPAPI do Windows; elas não são expostas à interface nem incluídas no Git. O áudio das APIs chega em PCM 24 kHz e entra no mesmo reprodutor do orbe.
+- Para criar uma voz, use [Fish Audio](https://fish.audio/developers/) ou [ElevenLabs](https://elevenlabs.io/docs/eleven-api/guides/cookbooks/text-to-speech/). Cada serviço usa seu próprio ID de voz; uma clonagem em um serviço não cria automaticamente a voz no outro.
 - O servidor local de voz XTTS fica em `C:\OPEN-JARVIS-VOZ-CLONADA\voz-xtts\servidor-voz.py` nesta instalação (o código também aceita a pasta nova `C:\JARVIS-HIBRIDO-VOZ-CLONADA`, que tem prioridade quando existe; cópia de referência sanitizada no repositório: `voz-clonada/servidor-voz.py`) na porta `8130` (`127.0.0.1`), carregando o modelo treinado `modelo-treinado\modelo_passo168.pth`.
 - Numa instalação nova o padrão é a **voz pronta do Gemini**; a voz clonada é uma etapa opcional e a escolha fica salva nas configurações.
 - Ele é iniciado automaticamente pelo app quando **Voz do Jarvis** está em *Voz clonada*. Enquanto o servidor ainda estiver carregando (ou se ele não estiver instalado), o Jarvis usa a voz do Gemini como reserva.
@@ -113,6 +118,7 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `src/main/personalidade.js` — texto padrão da personalidade do Jarvis
 - `src/main/voices.js` — catálogo de vozes do Gemini
 - `src/main/voz-clonada.js` — gerencia o servidor XTTS e a fila de áudio frase a frase
+- `src/main/voz-api.js` — streaming PCM 24 kHz para Fish Audio e ElevenLabs, fila de frases e prévia de teste
 - `src/main/painel-server.js` — coleta CPU, RAM, GPU, temperaturas, cotações e clima
 - `src/preload/orb.js` / `src/preload/settings.js` — pontes IPC seguras
 
@@ -120,11 +126,14 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `orb.html` / `orb.js` / `orb.css` — janela principal, WebAudio/microfone e Worklet (`pcm-worklet.js`)
 - `navegador.js` / `navegador.css` (dentro de `orb.html`) — automação e gestão Zero-RAM dos 6 cérebros web (o OpenCode local roda sem `<webview>`); o painel do cérebro no HUD (avatar) mostra o cérebro ativo e, ao ser clicado, abre o painel do navegador (ou só avisa, no OpenCode)
 - `painel.js` / `painel.css` - painel de resultado do cérebro OpenCode local (markdown simples, arquivos alterados, cópia, links; 12 s na exibição automática e fixo quando reaberto pelo HUD)
-- `avatar-rosto.html` - página enxuta (~31 linhas) que conecta os módulos do avatar:
-  - `avatar-rosto.css` — estilos do orbe, palco 3D e painéis HUD
-  - `sons.js` e `avatar-orbe.js` — sons e animação do orbe 2D
-  - `avatar-paineis.js` — painéis HUD de sensores, clima, cotações e o painel do cérebro ativo (substituiu o relógio; logos Claude, ChatGPT e DeepSeek)
+- `avatar-rosto.html` — página que conecta os módulos visuais:
+  - `avatar-rosto.css` — estilos atuais do Orb, palco 3D e painéis HUD; cada painel mantém opacidade e animação próprias
+  - `sons.js` e `avatar-orbe.js` — sons, animação e estados do Orb
+  - `avatar-paineis.js` — lógica dos painéis HUD independentes e atualização dos dados (Bitcoin/dólar, Sistema, Temperatura, Resultado e Cérebro)
   - `avatar-sintetizador.js` — som do modo trabalhando, sintetizador holográfico e controle de visibilidade
+  - `rosto-holo.js` — ponte entre o Orb e o rosto holográfico
+  - **Arquitetura atual dos painéis:** cada cartão (Bitcoin/dólar, Sistema, Temperatura e Resultado) é um elemento `.pn` independente na sua coluna. Cada um mantém posição, arraste e animação próprios; não agrupar cartões em contêineres compartilhados. A animação padrão de entrada/saída é comum. Após a animação, Sistema (`.pn.sysbar`), Temperatura (`.pn.temp`) e Resultado (`.pn.resultado`) devem manter opacidade integral (`opacity:1`) no elemento externo e nos wrappers/imagens principais, para corresponder ao Bitcoin. As rotinas de dados continuam atualizando os elementos internos pelos IDs próprios. O painel do Cérebro permanece separado.
+  - **Separação de CSS ainda pendente:** não existe `avatar-paineis.css`; os estilos dos painéis continuam em `avatar-rosto.css`. Qualquer futura reorganização deve preservar os quatro cartões independentes, as posições salvas e a opacidade integral dos três painéis novos.
   - `vendor/three.min.js`, `vendor/GLTFLoader.js`, `vendor/OrbitControls.js` — Three.js r147 local (sem CDN)
   - `assets/rosto-holo/` - `robo_face.glb` (modelo 3D do rosto holográfico atual), carregado por `rosto-holo/index.html` via `app://jarvis/assets/rosto-holo/robo_face.glb`
   - `assets/rosto/` - `rosto.glb` e `pele.jpg` do rosto antigo (não são mais carregados)
@@ -137,7 +146,7 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `settings.html` / `settings.js` — tela de configurações
 
 ### Testes
-- `test/run.js` — testes principais (descoberta, settings, sessões, delegate/permissão, retomada)
+- `test/run.js` — testes principais (descoberta, settings/segredos, Fish Audio, ElevenLabs, sessões, delegate/permissão, retomada)
 - `test/cerebro-opencode.test.js` — cérebro local do OpenCode: lista/seleção, sessão nova/reaproveitada, permissão, diff, cancelamento e nova sessão manual
 - `test/pedido-imagem.test.js` — reconhecimento de pedidos de imagem (Nano Banana)
 - `test/modo-imagem.test.js` — fluxo do modo imagem (Gemini no painel, volta ao cérebro anterior)
@@ -149,10 +158,10 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 
 ## Manutenção e limpeza do projeto
 
-Para evitar que a pasta `C:\Jarvis` vire um depósito de cópias antigas, mantenha o projeto organizado seguindo estas regras:
+Para manter `C:\J.A.R.V.I.S` limpo e evitar arquivos soltos, cópias antigas ou pastas de backup misturadas ao código, siga estas regras:
 
 - **Antes de alterar arquivos importantes**, confira `git status` e crie um commit ou uma cópia de segurança fora da pasta do projeto.
-- **Backups avulsos** (`*.bak`, `*.bak-*` e pastas `backup-*`) não devem ficar acumulados junto ao código. Quando não forem mais necessários no diretório de trabalho, arquive-os em uma pasta externa, por exemplo `Downloads\backup-jarvis\`, identificando a data e o motivo. Só exclua um backup depois de confirmar que existe outra cópia válida ou que ele realmente não é mais necessário.
+- **Nunca deixar backups dentro do projeto:** arquivos `*.bak`, `*.bak-*`, pastas `backup-*`, cópias temporárias e arquivos de teste descartáveis devem ficar fora de `C:\J.A.R.V.I.S`. Use `%USERPROFILE%\Downloads\backup-jarvis\AAAA-MM-DD-motivo\`. Ao terminar uma alteração, confira a raiz e as subpastas para garantir que nenhum backup ficou esquecido. Só descarte uma cópia depois de confirmar que ela não é mais necessária.
 - **Não apague em massa** arquivos só pela extensão ou pelo nome. Um arquivo `.log` pode ser útil para diagnosticar falhas; confira a data e o conteúdo antes de arquivar ou remover.
 - **Não remova manualmente** `.git`, `node_modules`, `package.json`, `package-lock.json`, `src/`, `assets/` ou `test/`: são partes do histórico, das dependências ou do funcionamento do aplicativo. Para dependências, use os comandos do npm quando necessário.
 - Depois de qualquer limpeza, execute `npm test` e confira `git status` para garantir que os testes continuam passando e que nenhuma alteração de código foi descartada.
@@ -173,3 +182,4 @@ Para evitar que a pasta `C:\Jarvis` vire um depósito de cópias antigas, manten
 - **Clique no resto do cartão** (ou Enter/Espaço com ele em foco): abre a pasta `%USERPROFILE%\Videos\Gravações de Tela`, onde o Windows salva os vídeos. Se essa pasta não existir, o Jarvis procura a pasta Vídeos do Windows e, sem achar, cria a pedida.
 - Ele aparece e some junto com os outros painéis do HUD (botão direito no orbe).
 - Arquivos: `src/main/gravacoes.js`, `src/main/atalho-gravacao.ps1`, `src/renderer/avatar-paineis.js`, `src/renderer/avatar-rosto.css`, `test/gravacoes.test.js`.
+

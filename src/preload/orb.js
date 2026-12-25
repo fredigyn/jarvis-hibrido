@@ -1,7 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
-const EVENTS = ['status', 'audio', 'interrupted', 'heard', 'turn-complete', 'working', 'mute', 'failure', 'config', 'orb-size', 'painel-fechar', 'painel-abrir', 'task-result', 'resultado-fechar', 'coberto', 'tela-inicio', 'tela-fim', 'cerebro-pedido', 'cerebro-cancelar', 'cerebro', 'cerebro-liberar'];
+const EVENTS = ['status', 'audio', 'interrupted', 'heard', 'turn-complete', 'working', 'mute', 'failure', 'config', 'orb-size', 'painel-fechar', 'painel-abrir', 'task-result', 'resultado-fechar', 'coberto', 'tela-inicio', 'tela-fim', 'cerebro-pedido', 'cerebro-cancelar', 'cerebro', 'cerebro-liberar', 'mic-open'];
 
 contextBridge.exposeInMainWorld('jarvis', {
   config: () => ipcRenderer.invoke('orb:config'),
@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('jarvis', {
   verTela: () => ipcRenderer.send('tela:ver'),
   alternarMudo: () => ipcRenderer.send('mic:alternar'),
   microfoneSegurar: (ativo) => ipcRenderer.send('mic:segurar', !!ativo),
+  alternarMicrofoneAberto: () => ipcRenderer.send('mic:aberto'),
   cancelarTarefa: () => ipcRenderer.send('tarefa:cancelar'),
   interromper: () => ipcRenderer.send('voz:interromper'),
   on: (name, fn) => {

@@ -1,24 +1,24 @@
-(() => {
+﻿(() => {
 'use strict';
 let trabalhando = false, extLvl = 0, extT = -1e9, janelaCoberta = false;
-// ---------- MODO TRABALHANDO: olhos vermelhos que se intensificam + partículas 20% mais rápidas + som ----------
-const VEL_PADRAO = 0.80;   // velocidade das partículas no modo padrão (1 = antes; 0.80 = 20% mais lenta)
+// ---------- MODO TRABALHANDO: olhos vermelhos que se intensificam + partÃ­culas 20% mais rÃ¡pidas + som ----------
+const VEL_PADRAO = 0.80;   // velocidade das partÃ­culas no modo padrÃ£o (1 = antes; 0.80 = 20% mais lenta)
 const TRAB_ACEL = 0.20, TRAB_SUBIDA = 4.0, TRAB_PULSO = 2.4, SOM_TRAB_VOL = 0.23375;
 let trabT0 = 0, trabAnt = false, olhoK = 0, tAnim = performance.now()/1000;
 let actxT = null, somTrab = null, somTrabBuf = null, somTrabCarregando = false;
-// espectro (48 faixas) do som do modo trabalhando, para o sintetizador de voz dançar junto com ele
+// espectro (48 faixas) do som do modo trabalhando, para o sintetizador de voz danÃ§ar junto com ele
 let bandasTF = null; const bandasTO = new Array(48).fill(0);
-const SINT_TRABALHO_ESC = 1.0;   // força do sintetizador no modo trabalhando
-// nível único do sintetizador em todos os modos (duplo clique iniciar, duplo clique voltar ao orb, trabalhando):
-// o sinal de cada som é nivelado para ter sempre a mesma média, então a animação fica igual não importa o volume do áudio.
-const SINT_NIVEL = 0.40;   // média alvo das 48 faixas (0 a 1): menor = mais discreto, maior = mais intenso
+const SINT_TRABALHO_ESC = 1.0;   // forÃ§a do sintetizador no modo trabalhando
+// nÃ­vel Ãºnico do sintetizador em todos os modos (duplo clique iniciar, duplo clique voltar ao orb, trabalhando):
+// o sinal de cada som Ã© nivelado para ter sempre a mesma mÃ©dia, entÃ£o a animaÃ§Ã£o fica igual nÃ£o importa o volume do Ã¡udio.
+const SINT_NIVEL = 0.40;   // mÃ©dia alvo das 48 faixas (0 a 1): menor = mais discreto, maior = mais intenso
 const sintAuto = {};
 function sintNivelar(b, chave){
   let m = 0; for(let i=0;i<b.length;i++) m += b[i]; m /= b.length;
   const st = sintAuto[chave] || (sintAuto[chave] = { m:0, g:1 });
   st.m += (m - st.m)*0.15;
   const gAlvo = st.m > 0.01 ? Math.min(2.5, Math.max(0.1, SINT_NIVEL/st.m)) : st.g;
-  st.g += (gAlvo - st.g)*(gAlvo < st.g ? 0.35 : 0.04);   // desce rápido (evita estourar), sobe devagar
+  st.g += (gAlvo - st.g)*(gAlvo < st.g ? 0.35 : 0.04);   // desce rÃ¡pido (evita estourar), sobe devagar
   return b.map(x=>Math.min(1, x*st.g));
 }
 function bandasTrabalho(){
@@ -56,7 +56,7 @@ function somTrabalhoIniciar(){
     const master = c.createGain(); master.gain.value = 0; master.connect(c.destination);
     master.gain.setTargetAtTime(SOM_TRAB_VOL, t, 0.15);
     const src = c.createBufferSource(); src.buffer = somTrabBuf; src.loop = true; src.connect(master); src.start(t);
-    const an = c.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.6;   // só "escuta" o som (antes do volume), para o sintetizador
+    const an = c.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.6;   // sÃ³ "escuta" o som (antes do volume), para o sintetizador
     const mudo = c.createGain(); mudo.gain.value = 0; src.connect(an); an.connect(mudo); mudo.connect(c.destination);
     somTrab = { master, fontes:[src], an, mudo };
   }catch(e){ somTrab = null; }
@@ -66,10 +66,10 @@ function somTrabalhoIniciar(){
   try{ s.master.gain.setTargetAtTime(0, actxT.currentTime, 0.15); }catch(e){}
   setTimeout(()=>{ try{ s.fontes.forEach(o=>o.stop()); s.master.disconnect(); if(s.an) s.an.disconnect(); if(s.mudo) s.mudo.disconnect(); }catch(e){} }, 1000);
 }
-// ---------- SINTETIZADOR DE VOZ HOLOGRÁFICO (abaixo da cabeça) ----------
+// ---------- SINTETIZADOR DE VOZ HOLOGRÃFICO (abaixo da cabeÃ§a) ----------
 const SN = 48;
 const sintCv = document.createElement('canvas');
-sintCv.id = 'sint'; sintCv.style.cssText = 'position:fixed;pointer-events:none;z-index:3;display:none;';
+sintCv.id = 'sint'; sintCv.style.cssText = 'position:fixed;pointer-events:none;z-index:4;display:none;';
 document.body.appendChild(sintCv);
 const sintX = sintCv.getContext('2d');
 const sintAlvo = new Float32Array(SN), sintVal = new Float32Array(SN), sintPico = new Float32Array(SN);
@@ -82,14 +82,15 @@ function sintReceber(v){
   sintT = performance.now()/1000;
 }
 function desenharSintetizador(agora, dt){
-  // posição: logo abaixo do orb (acompanha tamanho e posição do orb); só aparece no modo normal
+  // posiÃ§Ã£o: logo abaixo do orb (acompanha tamanho e posiÃ§Ã£o do orb); sÃ³ aparece no modo normal
   const gm = (window.__orb && window.__orb.geom) ? window.__orb.geom() : null;
-  if(!gm || gm.k < 0.02 || gm.vis < 0.02){ if(sintCv.style.display !== 'none') sintCv.style.display = 'none'; return; }
+  const reatorAtivo = !!document.getElementById('reator-palco')?.classList.contains('visivel');
+  if(!gm || gm.k < 0.02 || (!reatorAtivo && gm.vis < 0.02)){ if(sintCv.style.display !== 'none') sintCv.style.display = 'none'; return; }
   sintCv.style.display = 'block';
-  const SINT_ESC = 0.541875*1.3*1.2*1.25, SINT_DESCE = 76, SINT_DESCE_EXTRA = 75, SINT_MENOS_LARGURA = 57;   // tamanho do sintetizador (+30%, +20% e +25%) e quanto desce abaixo do orb (76 px = 2 cm)
-  const topoBase = gm.cy + gm.R*1.04 + SINT_DESCE, livre = innerHeight - 100 - topoBase, topoY = topoBase + SINT_DESCE_EXTRA;   /* EXTRA = desce mais 2 cm (113 px nesta tela de 34x19 cm), sem mudar o tamanho */   // 100 px: faixa dos botões no fim da tela
-  const alt = Math.max(50, Math.min(gm.R*0.95, livre/(0.62*SINT_ESC)));
-  const W = Math.round(alt*1.5*SINT_ESC) + 38 - SINT_MENOS_LARGURA, H = Math.round(alt*0.62*SINT_ESC);   // +38 px de largura (1 cm)
+  const SINT_ESC = 0.541875*1.3*1.2*1.25*1.2, SINT_DESCE = 16, SINT_MENOS_LARGURA = 0, SINT_TAMANHO_EXTRA = 1.2;   // tamanho do sintetizador (+30%, +20% e +25%) e quanto desce abaixo do orb (76 px = 2 cm)
+  const topoBase = gm.cy + gm.R*1.04 + SINT_DESCE, livre = innerHeight - 100 - topoBase, topoY = topoBase;   /* EXTRA = desce mais 2 cm (113 px nesta tela de 34x19 cm), sem mudar o tamanho */   // 100 px: faixa dos botÃµes no fim da tela
+  const alt = Math.max(50, Math.min(gm.R*0.95, livre/(0.62*SINT_ESC*SINT_TAMANHO_EXTRA)));
+  const W = Math.round(alt*1.8*SINT_ESC*SINT_TAMANHO_EXTRA) + 38 - SINT_MENOS_LARGURA, H = Math.round(alt*0.62*SINT_ESC*SINT_TAMANHO_EXTRA);   // +38 px de largura (1 cm)
   const dpr = Math.min(1.5, window.devicePixelRatio || 1);
   if(sintCv.width !== Math.round(W*dpr) || sintCv.height !== Math.round(H*dpr)){
     sintCv.width = Math.round(W*dpr); sintCv.height = Math.round(H*dpr);
@@ -97,7 +98,7 @@ function desenharSintetizador(agora, dt){
   }
   sintCv.style.left = Math.round(gm.cx - W/2)+'px';
   sintCv.style.top = Math.round(Math.min(innerHeight - H - 4, topoY))+'px';
-  sintCv.style.opacity = (gm.k*gm.vis).toFixed(3);
+  sintCv.style.opacity = (gm.k*(reatorAtivo ? 1 : gm.vis)).toFixed(3);
 
   const vivo = agora - sintT < 0.3;
   let soma = 0;
@@ -109,7 +110,7 @@ function desenharSintetizador(agora, dt){
   }
   sintNivel += (Math.min(1, soma/SN*2.2) - sintNivel)*(1-Math.exp(-dt*10));
   sintFase += dt*(0.8 + 3.2*sintNivel);
-  // cor: você = turquesa · Jarvis = azul gelo · trabalhando = vermelho dos olhos
+  // cor: vocÃª = turquesa Â· Jarvis = azul gelo Â· trabalhando = vermelho dos olhos
   const meta = trabalhando ? [255,60,45] : (sintQuem === 'jarvis' && vivo ? [105,170,255] : [60,240,215]);
   for(let k=0;k<3;k++) sintCor[k] += (meta[k]-sintCor[k])*(1-Math.exp(-dt*5));
   const cor = a => 'rgba('+(sintCor[0]|0)+','+(sintCor[1]|0)+','+(sintCor[2]|0)+','+Math.max(0,Math.min(1,a))+')';
@@ -120,13 +121,13 @@ function desenharSintetizador(agora, dt){
   const cx = W/2, cy = H*0.40, by = H*0.82, n = sintNivel;
   const elipse = (rx, ry, y, a0, a1, esp, alfa) => { g.beginPath(); g.ellipse(cx,y,rx,ry,0,a0,a1); g.lineWidth = esp; g.strokeStyle = cor(alfa); g.stroke(); };
 
-  // cone de projeção
+  // cone de projeÃ§Ã£o
   const cone = g.createLinearGradient(0,by,0,cy);
   cone.addColorStop(0, cor(0.16+0.18*n)); cone.addColorStop(1, cor(0));
   g.fillStyle = cone;
   g.beginPath(); g.moveTo(cx-W*0.10,by); g.lineTo(cx-W*0.44,cy); g.lineTo(cx+W*0.44,cy); g.lineTo(cx+W*0.10,by); g.fill();
 
-  // base do projetor: anéis em perspectiva com arcos girando
+  // base do projetor: anÃ©is em perspectiva com arcos girando
   elipse(W*0.30, H*0.10, by, 0, 6.2832, 1, 0.22);
   elipse(W*0.20*(1+0.08*n), H*0.066*(1+0.08*n), by, 0, 6.2832, 1.5, 0.45+0.4*n);
   for(let i=0;i<3;i++){
@@ -185,7 +186,7 @@ addEventListener('message', e => {
     case 'coberto': janelaCoberta = !!d.v; window.__janelaCoberta = janelaCoberta; break;
     case 'state': trabalhando = (d.v === 'executing'); break;
     case 'spectrum': sintReceber(d.v); break;
-    case 'size': if(window.__setOrbSize){ const nv = +d.v || 5; window.__setOrbSize(nv === 3.5 ? .65 : ([.2,.35,.55,.75,1][Math.round(nv)-1] || 1)); } break;
+    case 'size': if(window.__setOrbSize){ const nv = +d.v || 5; window.__setOrbSize(({ 1: .2, 2: .35, 3: .55, 3.5: .65, 4: .75, 4.5: .875, 5: 1, 5.5: 1.125 })[nv] || 1); } break;
     case 'level': extLvl = Math.max(0,Math.min(1,+d.v||0)); extT = agora; break;
   }
 });
@@ -193,7 +194,7 @@ let ultimo = performance.now()/1000, ultimoQuadro = 0;
 (function loop(){
   requestAnimationFrame(loop);
   const ms = performance.now();
-  if(ms - ultimoQuadro < (orbNormal() ? 1000/60 : 1000/30) - 1) return;
+  if(ms - ultimoQuadro < 1000/60 - 1) return;
   ultimoQuadro = ms;
   const agora = ms/1000, dt = Math.min(0.1, agora-ultimo); ultimo = agora;
   const speakExt = (agora-extT) < 0.45 && extLvl > 0.03;
@@ -205,3 +206,5 @@ let ultimo = performance.now()/1000, ultimoQuadro = 0;
 })();
 try{ parent.postMessage({__jarvis_ready:1},'*'); }catch(e){}
 })();
+
+

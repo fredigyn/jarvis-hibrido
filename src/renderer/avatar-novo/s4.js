@@ -1,0 +1,1 @@
+(function(){var t;document.getElementById("explode").addEventListener("click",function(){clearTimeout(t);document.body.classList.remove("recompondo");if(!document.body.classList.contains("exploded")){document.body.classList.add("recompondo");t=setTimeout(function(){document.body.classList.remove("recompondo")},1100)}})})();

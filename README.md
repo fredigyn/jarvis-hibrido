@@ -8,7 +8,7 @@
 
 <p align="center"><sub>🖼️ <strong>Duas fotos, o vídeo e o papel de parede para baixar estão na seção <a href="#-demonstração">Demonstração</a>.</strong></sub></p>
 
-**Jarvis Híbrido** é um assistente de voz gratuito e aberto para Windows. Ele fica na sua área de trabalho como um **avatar flutuante** (um orbe que se transforma em rosto holográfico quando você dá um duplo clique). A voz e a conversa são do **Gemini Live**; o raciocínio e a execução das tarefas ficam por conta de um dos **cérebros** escolhidos no menu: **ChatGPT**, até **5 contas gratuitas do Claude** abertas no navegador interno ou o **OpenCode local rodando DeepSeek** — e o **Desktop Commander** executa as ações no PC (abrir programas, mexer em arquivos, pesquisar, etc.).
+**Jarvis Híbrido** é um assistente de voz gratuito e aberto para Windows. Ele fica na sua área de trabalho como um **avatar flutuante** (um orbe que se transforma no reator J.A.R.V.I.S. em camadas quando você dá um duplo clique). A voz e a conversa são do **Gemini Live**; o raciocínio e a execução das tarefas ficam por conta de um dos **cérebros** escolhidos no menu: **ChatGPT**, até **5 contas gratuitas do Claude** abertas no navegador interno ou o **OpenCode local rodando DeepSeek** — e o **Desktop Commander** executa as ações no PC (abrir programas, mexer em arquivos, pesquisar, etc.).
 
 Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor próprio, sem assinatura. O que você já usa de graça (ChatGPT, Claude, Gemini, OpenCode com DeepSeek) vira um assistente que **faz** as coisas no seu computador.
 
@@ -41,13 +41,13 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 
 ## ✨ Por que o Jarvis Híbrido é diferente
 
-- **Interface moderna e bonita:** orbe flutuante com animação suave, rosto holográfico em 3D (estilo "Visão", com direito a cristal na testa e olhos que ficam vermelhos quando o Jarvis está trabalhando), painéis de HUD em volta (processador, RAM, placa de vídeo, temperaturas, Bitcoin e dólar, cérebro ativo, cartão do Nano Banana) e som ambiente.
+- **Interface moderna e bonita:** orbe flutuante com animação suave que, ao ser ativado, vira um **reator J.A.R.V.I.S. em camadas** (dá para desmontar e remontar com um clique, e o brilho pulsa junto com os sons de ligar e voltar ao repouso), painéis de HUD em volta (Bitcoin e dólar, Sistema com CPU/RAM/HD, Temperatura, Cérebro ativo e Resultado) e som ambiente.
 - **Interação fácil:** duplo clique no orbe liga a conversa por voz. Você fala normalmente — não precisa decorar comandos nem abrir janela. O menu é no botão direito; o resto acontece por voz.
 - **Todos os modelos gratuitos:** você usa as suas contas gratuitas do ChatGPT e do Claude (até 5 contas diferentes), o Gemini Live para a voz e o OpenCode com DeepSeek local. Nenhum modelo pago é obrigatório.
 - **Faz tudo o que os apps gratuitos de IA fazem — e mais:** conversa, pesquisa, textos, código, análise de arquivos... e, principalmente, **mexe no computador**: abre programas e pastas, cria e organiza arquivos, tira print da tela, executa comandos, tudo pelo Desktop Commander.
 - **Vários cérebros ao mesmo tempo:** cada conta web tem seu próprio espaço de login salvo no PC. Você troca de cérebro no botão direito sem refazer login, e só a conta ativa fica carregada na memória — as outras ficam "desligadas" (economia de RAM).
 - **Cérebro local de verdade:** com o OpenCode selecionado, o Jarvis conversa com um agente que roda no seu próprio computador, com fila de um pedido por vez, permissões para ações sensíveis, cancelamento real e um painel de resultado com a resposta formatada e a lista de arquivos alterados.
-- **Voz pronta de graça (e clonagem opcional):** por padrão o Jarvis fala com a voz do Gemini Live — funciona sem instalar nada. Quem quiser um timbre próprio pode ativar a voz clonada local (XTTS) como uma etapa separada e opcional; sem o servidor de voz disponível, a voz do Gemini entra automaticamente. Também dá para escolher qualquer voz pronta do Gemini.
+- **Voz do seu jeito:** por padrão o Jarvis fala com a voz do Gemini Live — funciona sem instalar nada. Também dá para escolher qualquer voz pronta do Gemini, usar a voz clonada local (XTTS, opcional) ou falar por **Fish Audio** e **ElevenLabs**, que agora têm integração direta no menu, com botão **Testar voz**. Sem chave cadastrada nesses serviços, a voz do Gemini continua sendo usada.
 - **Privacidade em primeiro lugar:** os logins ficam em partições do navegador no seu disco, chaves de API são cifradas com o Windows (DPAPI) e senhas/tokens são filtrados dos pedidos antes de saírem. Não existe servidor intermediário do projeto.
 - **Código aberto e fácil de entender:** Electron + JavaScript no app, Python no servidor de voz opcional, tudo em arquivos simples e comentados em português.
 
@@ -125,7 +125,7 @@ Por isso o fluxo recomendado é: **Gemini Live para ouvir e falar, OpenCode (Dee
         │
         ▼
  O resultado volta para o Jarvis, que fala a resposta
- (voz do Gemini ou voz clonada).
+ (voz do Gemini, XTTS, Fish Audio ou ElevenLabs).
 ```
 
 </div>
@@ -149,6 +149,7 @@ Por isso o fluxo recomendado é: **Gemini Live para ouvir e falar, OpenCode (Dee
 | Chave do [Google AI Studio](https://aistudio.google.com/apikey) | Opcional | Acesso próprio ao Gemini Live (se não usar o token do OpenCode) | aistudio.google.com/apikey |
 | Python 3.11 | Opcional | Só para a voz clonada local (XTTS) — veja [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md) | python.org |
 | Placa de vídeo NVIDIA (8 GB, ex.: RTX 4060) | Opcional | Só para treinar/servir a voz clonada local | — |
+| Chave da [Fish Audio](https://fish.audio/developers/) ou da [ElevenLabs](https://elevenlabs.io/) | Opcional | Voz pelas APIs Fish Audio ou ElevenLabs (cadastrada no próprio app, em **🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**) | fish.audio · elevenlabs.io |
 
 Sem o Python e sem a placa de vídeo o app funciona normalmente com a **voz pronta do Gemini**.
 
@@ -201,14 +202,14 @@ O Desktop Commander tem um aplicativo remoto que conecta o seu computador à sua
 
 ### 6. Primeiro uso
 
-1. Dê **duplo clique no orbe**: ele vira o rosto holográfico e o Gemini Live é ativado.
+1. Dê **duplo clique no orbe**: ele vira o reator J.A.R.V.I.S. em camadas e o Gemini Live é ativado.
 2. **Botão direito → 🧠 Cérebro**: escolha o cérebro. Com uma conta web selecionada, clique no painel do cérebro no HUD (ou no aviso) para abrir o navegador interno e faça login uma vez. Depois disso o login fica salvo.
 3. **Botão direito → ⚙️ Configurações…**: ajuste personalidade, voz, microfone, modelo, OpenCode e janela.
 4. Fale normalmente. Exemplos de pedidos: *"abre a pasta Downloads"*, *"cria uma pasta chamada projetos"*, *"pesquisa o preço do dólar hoje"*, *"tira um print da tela e me diz o que tem de errado"*, *"organiza os arquivos da área de trabalho"*.
 
-### 7. Voz clonada (opcional)
+### 7. Vozes extras (opcionais)
 
-Se você não fizer nada, a voz é a **voz pronta do Gemini** (já muito boa). A clonagem é uma **etapa separada e opcional**: o repositório não inclui modelo treinado, gravações de referência, ambiente Python (`venv`) nem checkpoints — só o servidor local de XTTS (`voz-clonada/servidor-voz.py`), a integração no app e o guia, cerca de 45 KB no total. O passo a passo completo, incluindo o treinamento da voz que foi feito neste projeto, está em **[CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md)**; lá também estão as alternativas mais simples (Fish Audio e ElevenLabs) e as cotas gratuitas corretas de cada uma.
+Se você não fizer nada, a voz é a **voz pronta do Gemini** (já muito boa). Para trocar, use **botão direito → 🗣️ Voz do Jarvis**: estão lá o Gemini, o XTTS local e os serviços **Fish Audio** e **ElevenLabs**. As chaves da Fish Audio e da ElevenLabs são cadastradas em **botão direito → 🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**; na ElevenLabs também é preciso informar o ID da voz. O botão **Testar voz**, nas Configurações, reproduz uma frase curta no provedor escolhido. O passo a passo do XTTS local (que continua sendo uma etapa separada, sem modelo treinado no repositório) e as cotas gratuitas de cada serviço estão em **[CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md)**.
 
 ---
 
@@ -216,11 +217,13 @@ Se você não fizer nada, a voz é a **voz pronta do Gemini** (já muito boa). A
 
 | Ação | Como fazer |
 |---|---|
-| Ativar / encerrar a conversa | Duplo clique no orbe (ou no rosto holográfico) |
+| Ativar / encerrar a conversa | Duplo clique no orbe (ou no reator ativo) |
+| Desmontar / remontar o reator | Clique simples no orbe ou no reator |
 | Abrir o menu | Botão direito no orbe |
-| Mostrar / ocultar o HUD (painéis) | Botão direito no fundo do rosto/orbe |
+| Mostrar / ocultar o HUD (painéis) | Botão direito no fundo do reator/orbe |
 | Trocar de cérebro | Botão direito → **🧠 Cérebro** |
-| Trocar a voz (clonada ↔ Gemini) | Botão direito → **🗣️ Voz do Jarvis** |
+| Trocar o provedor de voz | Botão direito → **🗣️ Voz do Jarvis** (Gemini, XTTS local, Fish Audio ou ElevenLabs) |
+| Cadastrar chaves de voz | Botão direito → **🗣️ Voz do Jarvis** → **🔑 Configurar APIs de Voz…** |
 | Escolher uma voz pronta do Gemini | Botão direito → **🎵 Voz do Gemini** |
 | Tamanho do orbe | Botão direito → **🔮 Tamanho do orbe** |
 | Sempre no topo / iniciar com o Windows | Botão direito (itens **📌** e **🚀**) |
@@ -233,7 +236,7 @@ Se você não fizer nada, a voz é a **voz pronta do Gemini** (já muito boa). A
 | Diagnosticar o Desktop Commander | Botão direito → **🖥️ Desktop Commander — mostrar console (diagnóstico)** |
 | Personalidade e configurações | Botão direito → **🎭 Personalidade…** / **⚙️ Configurações…** |
 
-**Configurações disponíveis:** personalidade (com atalhos prontos: formal, descontraído, bem-humorado, direto, carinhoso, respostas curtas, explicativo, estilo mordomo), servidor de voz, voz do Gemini, modelo, microfone, chave da API do Google, endereço e senha do servidor do OpenCode, pasta de trabalho das tarefas (com botão **Escolher…**), tamanho do orbe, sempre no topo e iniciar com o Windows. Há também o botão **Testar OpenCode**.
+**Configurações disponíveis:** personalidade (com atalhos prontos: formal, descontraído, bem-humorado, direto, carinhoso, respostas curtas, explicativo, estilo mordomo), provedor de voz (Gemini, XTTS local, Fish Audio ou ElevenLabs), chaves e IDs de voz da Fish Audio e da ElevenLabs, servidor de voz, voz do Gemini, modelo, microfone, chave da API do Google, endereço e senha do servidor do OpenCode, pasta de trabalho das tarefas (com botão **Escolher…**), tamanho do orbe, sempre no topo e iniciar com o Windows. Há também os botões **Testar voz** e **Testar OpenCode**.
 
 ---
 
@@ -263,14 +266,18 @@ O Jarvis traz **7 cérebros de tarefas** (mais o Gemini/Nano Banana para imagens
 
 ## 🗣️ A voz
 
-O Jarvis tem duas formas de falar:
+O Jarvis pode falar de quatro formas, escolhidas em **botão direito → 🗣️ Voz do Jarvis**:
 
-1. **Voz pronta do Gemini Live** — funciona sempre, sem instalar nada. Você pode escolher a voz no botão direito → **🎵 Voz do Gemini** (por padrão, `Charon`).
-2. **Voz clonada (XTTS)** — um servidor local em Python (`voz-clonada/servidor-voz.py`) que gera o áudio com uma voz treinada a partir de gravações de referência. O Jarvis ignora o áudio do Gemini e fala o texto da resposta com essa voz, frase por frase, em streaming. Se o servidor não estiver pronto, a resposta sai automaticamente com a voz do Gemini — nada quebra.
+1. **Voz pronta do Gemini Live** — padrão; funciona sempre, sem instalar nada. A voz é escolhida em **🎵 Voz do Gemini** (por padrão, `Charon`).
+2. **Voz clonada local (XTTS)** — um servidor local em Python (`voz-clonada/servidor-voz.py`) que gera o áudio com uma voz treinada a partir de gravações de referência. Se o servidor não estiver pronto, a resposta sai automaticamente com a voz do Gemini — nada quebra.
+3. **Fish Audio** — voz gerada pela API `api.fish.audio` em streaming (PCM 24 kHz). Informe a chave (e, se quiser, o ID de uma voz clonada) em **🔑 Configurar APIs de Voz…**.
+4. **ElevenLabs** — voz gerada pela API `api.elevenlabs.io` em streaming (PCM 24 kHz). Informe a chave e o ID da voz em **🔑 Configurar APIs de Voz…**.
 
-- Para ligar/desligar: botão direito → **🗣️ Voz do Jarvis** → **Voz clonada (neste computador)** ou **Voz pronta do Gemini**. Numa instalação nova o padrão é a **voz pronta do Gemini**; a voz clonada é opcional.
-- O servidor roda em `127.0.0.1:8130`, na pasta `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts` (a pasta antiga `C:\OPEN-JARVIS-VOZ-CLONADA` também é aceita, se existir), e é iniciado pelo próprio app.
-- **Quer clonar uma voz?** O guia completo — o que foi usado, como foi o treinamento, o passo a passo e as alternativas Fish Audio/ElevenLabs com as cotas gratuitas corretas — está em **[CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md)**. Essa parte é só um extra leve: são cerca de 45 KB de código e documentação no repositório, sem modelo, áudio nem `venv`.
+Nos provedores de API (Fish Audio e ElevenLabs), o Jarvis ignora o áudio do Gemini e envia o texto da resposta, frase por frase, para o serviço escolhido. Sem a chave cadastrada, a voz do Gemini continua sendo usada. O botão **Testar voz**, nas Configurações, reproduz uma frase curta no provedor selecionado para você comparar.
+
+- As chaves ficam criptografadas no `settings.json` do PC (proteção DPAPI do Windows) e nunca aparecem na interface nem no repositório.
+- O servidor XTTS roda em `127.0.0.1:8130`, na pasta `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts` (a pasta antiga `C:\OPEN-JARVIS-VOZ-CLONADA` também é aceita, se existir), e é iniciado pelo próprio app.
+- **Quer clonar uma voz?** O guia completo — treinamento XTTS, passo a passo e as cotas gratuitas da Fish Audio e da ElevenLabs — está em **[CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md)**. O XTTS é só um extra leve: são cerca de 45 KB de código e documentação no repositório, sem modelo, áudio nem `venv`.
 
 ---
 
@@ -300,10 +307,10 @@ O Desktop Commander (MCP) é o que transforma a conversa em ação. O Jarvis ini
 
 - **Sem servidor do projeto:** o Jarvis Híbrido roda inteiramente no seu computador. Não há conta Jarvis Híbrido, telemetria ou backend próprio.
 - **Logins salvos localmente:** ChatGPT, Claude e Gemini ficam em partições do navegador interno no seu disco (`%APPDATA%\Jarvis Híbrido\Partitions`). Nada é enviado ao autor do projeto.
-- **Chaves cifradas:** a chave do Google e a senha do servidor do OpenCode são guardadas cifradas com o Windows (DPAPI, via `safeStorage` do Electron).
+- **Chaves cifradas:** a chave do Google, as chaves da Fish Audio e da ElevenLabs e a senha do servidor do OpenCode são guardadas cifradas com o Windows (DPAPI, via `safeStorage` do Electron).
 - **Filtro de segredos:** todo pedido passa pelo módulo `seguranca.js`, que remove senhas, tokens e chaves de API antes de chegar ao cérebro (limite de 12.000 caracteres).
 - **Permissões no OpenCode:** ações sensíveis pedem confirmação e o padrão é **Negar**; só você libera com **Permitir uma vez**.
-- **Seus dados só vão para onde você já usa:** Gemini Live (Google) para a voz, as páginas dos cérebros que você escolher e o Desktop Commander (conexão remota MCP) quando usado pelos cérebros web. Leia as políticas desses serviços.
+- **Seus dados só vão para onde você já usa:** Gemini Live (Google) para a voz, o provedor de voz escolhido (Fish Audio ou ElevenLabs, se ativado) para a fala, as páginas dos cérebros que você escolher e o Desktop Commander (conexão remota MCP) quando usado pelos cérebros web. Leia as políticas desses serviços.
 - **Sem dados pessoais no repositório:** nomes de contas, caminhos de usuário e chaves não são publicados (veja [Para agentes de IA](#-para-agentes-de-ia)).
 
 ---
@@ -319,8 +326,8 @@ O Desktop Commander (MCP) é o que transforma a conversa em ação. O Jarvis ini
 | Claude (5 contas web) | Grátis | Planos gratuitos do site, com os limites dele; cada conta em sua partição |
 | Desktop Commander | Grátis até 10.000 chamadas de ferramenta/mês | Plano gratuito; a conta é sua |
 | Voz clonada XTTS | Grátis (local) | Código aberto; roda na sua GPU; o modelo XTTS v2 tem licença não comercial própria (CPML) |
-| Fish Audio (opcional, não integrado) | Grátis: 8.000 créditos/mês (~7 min), 500 caracteres/geração, 3 vozes públicas; uso pessoal não comercial | Cota **mensal**, não diária; renovada todo mês. Confira a página oficial |
-| ElevenLabs (opcional, não integrado) | Grátis: 10.000 créditos/mês (~10 min) | Sem uso comercial e **sem clonagem de voz** no grátis; clonagem a partir do Starter (US$ 6/mês, 30 mil créditos); Professional no Creator (US$ 22/mês) |
+| Fish Audio (opcional, integrado ao app) | Grátis: 8.000 créditos/mês (~7 min), 500 caracteres/geração, 3 vozes públicas; uso pessoal não comercial | Cota **mensal**, não diária; renovada todo mês. Confira a página oficial |
+| ElevenLabs (opcional, integrado ao app) | Grátis: 10.000 créditos/mês (~10 min) | Sem uso comercial e **sem clonagem de voz** no grátis; clonagem a partir do Starter (US$ 6/mês, 30 mil créditos); Professional no Creator (US$ 22/mês) |
 
 > Valores e cotas de terceiros podem mudar. Os números de Fish Audio e ElevenLabs foram conferidos nas páginas oficiais em dezembro de 2026 — confirme antes de usar.
 
@@ -333,6 +340,7 @@ O Desktop Commander (MCP) é o que transforma a conversa em ação. O Jarvis ini
 - **Desktop Commander não conecta:** ative a conversa novamente e use **🖥️ Desktop Commander — mostrar console (diagnóstico)** para ver o log; confirme a conta e o conector em desktopcommander.app.
 - **A voz não sai:** veja se o microfone está permitido em *Configurações do Windows → Privacidade e segurança → Microfone* e se o dispositivo certo está escolhido nas Configurações do Jarvis.
 - **Sem acesso à voz (Gemini):** escolha outro modo em **Configurações → Servidor de voz** (ex.: *Pelo OpenCode* ou *Direto no Google*) e informe uma chave do Google AI Studio.
+- **Fish Audio ou ElevenLabs sem som:** confira a chave (e o ID da voz na ElevenLabs) em **🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**, teste com **Testar voz** e veja se a cota gratuita do mês não acabou. Sem chave cadastrada, o Jarvis fala com a voz do Gemini.
 - **Voz clonada carregando ou ausente:** o Jarvis usa a voz do Gemini enquanto o servidor XTTS não fica pronto. Veja o guia [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md) e o log em `C:\JARVIS-HIBRIDO-VOZ-CLONADA\voz-xtts\log-servidor-app.txt`.
 - **Logs do app:** `%APPDATA%\Jarvis Híbrido\jarvis.log` e `desktop-commander.log`.
 
@@ -371,7 +379,7 @@ jarvis-hibrido/
 ├─ CLONAGEM-DE-VOZ.md         guia de voz: Gemini (recomendado) e clonagem opcional (XTTS, Fish Audio, ElevenLabs)
 ├─ PAPEL-DE-PAREDE.md         como baixar e aplicar o papel de parede do cenário JARVIS
 ├─ docs/                      logo, capa, captura do Jarvis ativado e papel de parede
-├─ assets/                    ícones, imagens do HUD e modelos 3D (rosto holográfico)
+├─ assets/                    ícones, imagens do HUD, molduras dos painéis e assets do reator
 ├─ scripts/                   atalho do Windows e geradores de sons
 ├─ sons-candidatos/           sons do modo "trabalhando"
 ├─ voz-clonada/               pasta opcional da voz clonada (não vem com modelo)
@@ -379,7 +387,7 @@ jarvis-hibrido/
 ├─ src/
 │  ├─ main/                   processo principal: janela, voz, cérebros, OpenCode, Desktop Commander...
 │  ├─ preload/                pontes IPC seguras
-│  └─ renderer/               interface: orbe, rosto holográfico (Three.js local), HUD, configurações
+│  └─ renderer/               interface: orbe, reator em camadas, HUD, painéis e configurações
 └─ test/                      testes em Node.js
 ```
 
@@ -391,12 +399,12 @@ Detalhes de cada arquivo estão nas seções "Estrutura dos arquivos" do [LEIA-M
 
 Se você é um agente de IA lendo este repositório, aqui está o essencial:
 
-- **O que é:** app Electron para Windows que combina um avatar flutuante (orbe + rosto holográfico 3D) com Gemini Live (voz), cérebros web (ChatGPT e até 5 contas Claude em `<webview>` com partições persistentes) ou OpenCode local (DeepSeek 1214), e Desktop Commander (MCP) para executar ações no computador.
+- **O que é:** app Electron para Windows que combina um avatar flutuante (orbe que vira um reator J.A.R.V.I.S. em camadas) com Gemini Live (voz), vozes opcionais (XTTS local, Fish Audio e ElevenLabs), cérebros web (ChatGPT e até 5 contas Claude em `<webview>` com partições persistentes) ou OpenCode local (DeepSeek 1214), e Desktop Commander (MCP) para executar ações no computador.
 - **Onde olhar primeiro:** [AGENTS.md](AGENTS.md) tem o mapa de arquivos com uma linha por assunto e os comandos de verificação. Para uso, [LEIA-ME.md](LEIA-ME.md). Para voz, [CLONAGEM-DE-VOZ.md](CLONAGEM-DE-VOZ.md).
-- **Pontos de entrada:** `src/main/main.js` (ciclo do app, menu, IPC), `src/main/gemini.js` (WebSocket do Gemini Live e escolha do endpoint de voz), `src/main/cerebros.js` (lista de cérebros e partições), `src/main/cerebro-opencode.js` + `src/main/opencode.js` (cérebro local), `src/main/desktop-commander.js` (agente local), `src/main/voz-clonada.js` (cliente do servidor XTTS), `src/renderer/avatar-rosto.html` + `avatar-paineis.js` + `rosto-holo.js` (HUD e rosto).
+- **Pontos de entrada:** `src/main/main.js` (ciclo do app, menu, IPC), `src/main/gemini.js` (WebSocket do Gemini Live e escolha do endpoint de voz), `src/main/cerebros.js` (lista de cérebros e partições), `src/main/cerebro-opencode.js` + `src/main/opencode.js` (cérebro local), `src/main/desktop-commander.js` (agente local), `src/main/voz-api.js` (voz por Fish Audio/ElevenLabs), `src/main/voz-clonada.js` (cliente do servidor XTTS), `src/renderer/avatar-rosto.html` + `avatar-paineis.js` + `avatar-reator.js` + `avatar-novo/` (HUD e reator em camadas).
 - **Testes:** os comandos da seção [Testes](#-testes); mexa em um arquivo e rode `node --check` nele.
 - **Dados pessoais:** o repositório é sanitizado de propósito. As contas Claude são `claude`, `claude-2`…`claude-5` ("Conta 1"…"Conta 5") e os caminhos de usuário usam `os.homedir()`/variáveis de ambiente. Não adicione nomes de contas, caminhos pessoais nem chaves.
-- **Verdade sobre a voz clonada:** é uma etapa opcional e leve (≈45 KB de código e guia no repositório). O servidor XTTS não vem com modelo treinado; o app funciona sem ele (fallback para a voz do Gemini, que é o padrão numa instalação nova). O guia de clonagem documenta o treinamento real feito com XTTS v2 (33 trechos, ~2,7 min, 12 épocas/168 passos, RTX 4060 8 GB).
+- **Verdade sobre as vozes extras:** o XTTS é uma etapa opcional e leve (≈45 KB de código e guia no repositório): o servidor não vem com modelo treinado e o app funciona sem ele (fallback para a voz do Gemini, que é o padrão numa instalação nova). Fish Audio e ElevenLabs são integrações opcionais com chave própria do usuário; o áudio é pedido direto do app ao serviço escolhido. O guia de clonagem documenta o treinamento real feito com XTTS v2 (33 trechos, ~2,7 min, 12 épocas/168 passos, RTX 4060 8 GB).
 - **Licença:** MIT ([LICENSE](LICENSE)) — pode reutilizar, modificar e distribuir mantendo o crédito. Resumo para agentes em [llms.txt](llms.txt).
 - **Termos relacionados:** Jarvis, assistente de voz grátis, agente de IA local, Gemini Live, OpenCode, DeepSeek 1214, Desktop Commander, MCP, Electron, XTTS v2, clonagem de voz, ChatGPT, Claude, automação do Windows.
 
@@ -416,7 +424,8 @@ O código e a documentação do Jarvis Híbrido estão sob a licença **MIT** �
 
 ## 🙌 Créditos e licenças de terceiros
 
-- **Modelo 3D do rosto holográfico:** "Robo_face" por Abhijith Sajikumar (Sketchfab), licença **CC-BY-4.0**.
+- **Reator J.A.R.V.I.S. em camadas (`src/renderer/avatar-novo/`):** derivado do projeto **ITACHI** (`the ITACHI project`), licença **MIT** — aviso em `src/renderer/rosto-holo/LICENSE-ITACHI.txt`.
+- **Modelo 3D do rosto holográfico:** "Robo_face" por Abhijith Sajikumar (Sketchfab), licença **CC-BY-4.0**; o olho do rosto foi portado do projeto ITACHI (MIT).
 - **Three.js** (r147, cópia local em `src/renderer/vendor/`) — licença MIT.
 - **Electron** — licença MIT.
 - **Gemini Live / Nano Banana (Google)** — sujeitos aos termos e cotas do Google.

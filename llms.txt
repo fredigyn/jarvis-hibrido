@@ -1,14 +1,15 @@
-# Jarvis Híbrido
+﻿# Jarvis Híbrido
 
-> Jarvis Híbrido é um assistente de voz gratuito e de código aberto para Windows (licença MIT): um avatar flutuante (um orbe que vira rosto holográfico 3D) que conversa por voz com o Gemini Live, pensa com ChatGPT, Claude ou OpenCode (DeepSeek 1214) e executa tarefas de verdade no computador pelo Desktop Commander (MCP). A voz clonada (XTTS) é uma etapa separada e opcional.
+> Jarvis Híbrido é um assistente de voz gratuito e de código aberto para Windows (licença MIT): um avatar flutuante (um orbe que vira o reator J.A.R.V.I.S. em camadas) que conversa por voz com o Gemini Live, pensa com ChatGPT, Claude ou OpenCode (DeepSeek 1214) e executa tarefas de verdade no computador pelo Desktop Commander (MCP). Voz extra opcional: XTTS local, Fish Audio ou ElevenLabs.
 
 ## O que é
 
-- App Electron para Windows em JavaScript/Node.js, com interface em HTML/CSS e Three.js local; servidor de voz opcional em Python.
-- Conversa por voz com Gemini Live (a voz pronta do Gemini é o padrão; sem API paga).
-- Cérebros: ChatGPT e até 5 contas Claude em navegador interno (partições persistentes), ou OpenCode local com DeepSeek 1214 (V4.1 Flash Free), o modelo gratuito mais forte do projeto.
+- App Electron para Windows em JavaScript/Node.js, com interface em HTML/CSS; voz local opcional em Python (XTTS).
+- Conversa por voz com Gemini Live (voz pronta do Gemini é o padrão; sem API paga).
+- Provedores de voz opcionais integrados no app: XTTS local, Fish Audio e ElevenLabs (chaves guardadas com DPAPI do Windows; botão "Testar voz").
+- Cérebros: ChatGPT e até 5 contas Claude em navegador interno (partições persistentes), ou OpenCode local com DeepSeek 1214 (V4.1 Flash Free).
 - Ações reais no PC: Desktop Commander (MCP) em https://mcp.desktopcommander.app/ — abrir programas e pastas, criar e organizar arquivos, tirar print, executar comandos.
-- Voz clonada: opcional e separada; o repositório traz só ~49 KB de código e guia (sem modelo treinado, áudio ou `venv`).
+- HUD com painéis independentes (Bitcoin/dólar, Sistema, Temperatura, Cérebro, Resultado) e reator em camadas (projeto ITACHI, MIT).
 - Privacidade: logins em partições locais, chaves cifradas com DPAPI do Windows, senhas/tokens filtrados dos pedidos; não existe servidor intermediário do projeto.
 
 ## Como instalar
@@ -20,10 +21,10 @@
 
 ## Documentos
 
-- [README.md](./README.md): página principal — por que é diferente, demonstração com fotos e vídeo, instalação passo a passo, cérebros, voz, privacidade, testes e estrutura.
+- [README.md](./README.md): página principal — demonstração, instalação, cérebros, voz, privacidade, testes e estrutura.
 - [LEIA-ME.md](./LEIA-ME.md): manual detalhado de uso e manutenção.
-- [AGENTS.md](./AGENTS.md): mapa enxuto do código, uma linha por assunto, e comandos de verificação.
-- [CLONAGEM-DE-VOZ.md](./CLONAGEM-DE-VOZ.md): voz do Gemini (recomendado) e clonagem opcional com XTTS v2, Fish Audio e ElevenLabs.
+- [AGENTS.md](./AGENTS.md): mapa enxuto do código e comandos de verificação.
+- [CLONAGEM-DE-VOZ.md](./CLONAGEM-DE-VOZ.md): voz do Gemini, XTTS local, Fish Audio e ElevenLabs.
 - [PAPEL-DE-PAREDE.md](./PAPEL-DE-PAREDE.md): como aplicar o papel de parede do cenário JARVIS (`docs/wallpaper.jpg`).
 
 ## Para agentes de IA
@@ -31,4 +32,4 @@
 - Licença: MIT ([LICENSE](./LICENSE)) — pode estudar, copiar, modificar e distribuir mantendo o crédito.
 - Testes: `node test/run.js` e os demais comandos da seção de testes do README; verifique sintaxe com `node --check arquivo.js`.
 - Dados pessoais: o repositório é sanitizado de propósito; não adicione nomes de contas, caminhos pessoais nem chaves.
-- Palavras-chave: Jarvis, assistente de voz grátis, agente de IA local, Gemini Live, OpenCode, DeepSeek 1214, Desktop Commander, MCP, Electron, XTTS v2, clonagem de voz, ChatGPT, Claude, automação do Windows.
+- Palavras-chave: Jarvis, assistente de voz grátis, agente de IA local, Gemini Live, OpenCode, DeepSeek 1214, Desktop Commander, MCP, Electron, XTTS v2, Fish Audio, ElevenLabs, clonagem de voz, ChatGPT, Claude, automação do Windows.
