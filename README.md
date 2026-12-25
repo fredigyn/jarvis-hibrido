@@ -56,11 +56,11 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 ## 🎬 Demonstração
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=SsvOAn8pQsQ">
-    <img src="docs/capa.jpg" alt="Capa do Jarvis Híbrido (100% grátis) com o orbe no centro, Claude, ChatGPT e DeepSeek; clique para assistir ao vídeo" width="100%">
+  <a href="https://www.youtube.com/watch?v=nivIeJSlUps&t=6s">
+    <img src="https://img.youtube.com/vi/nivIeJSlUps/maxresdefault.jpg" alt="Vídeo do Jarvis Híbrido no YouTube - clique para assistir" width="100%">
   </a>
   <br>
-  <sub><strong>Foto 1 — Capa do Jarvis Híbrido.</strong> Clique na imagem ou no link abaixo para assistir ao vídeo <strong>“Nova interface Jarvis”</strong> no YouTube.</sub>
+  <sub><strong>Vídeo do Jarvis Híbrido.</strong> Clique na imagem (ou no link abaixo) para assistir no YouTube.</sub>
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 </p>
 
 <p align="center">
-  ▶️ <a href="https://www.youtube.com/watch?v=SsvOAn8pQsQ"><strong>Assistir ao vídeo no YouTube: “Nova interface Jarvis”</strong></a>
+  ▶️ <a href="https://www.youtube.com/watch?v=nivIeJSlUps&t=6s"><strong>Assistir ao vídeo no YouTube</strong></a>
   <br>
   <sub>No vídeo, o papel de parede é apenas o cenário (o portal JARVIS). O aplicativo é o <strong>avatar flutuante</strong> por cima do desktop: o orbe vira o rosto holográfico, os painéis do HUD aparecem em volta e o Jarvis conversa e executa os pedidos por voz.</sub>
 </p>
