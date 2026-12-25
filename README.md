@@ -64,9 +64,9 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 </p>
 
 <p align="center">
-  <img src="docs/jarvis-ativado.jpg" alt="Jarvis Híbrido ativado: rosto holográfico dentro do anel JARVIS com os painéis do HUD ao redor" width="100%">
+  <img src="docs/jarvis-ativado.jpg" alt="Jarvis Híbrido ativado: reator J.A.R.V.I.S. em camadas com os painéis do HUD ao redor" width="100%">
   <br>
-  <sub><strong>Foto 2 — O Jarvis ativado:</strong> o rosto holográfico aparece dentro do anel JARVIS e os painéis do HUD mostram cotações, processador, RAM, GPU, temperaturas, o cérebro ativo (OpenCode + DeepSeek) e o cartão do Nano Banana.</sub>
+  <sub><strong>Foto 2 — O Jarvis ativado:</strong> o reator J.A.R.V.I.S. em camadas aparece no centro e os painéis do HUD mostram cotações, sistema, temperatura, o cérebro ativo e o resultado.</sub>
 </p>
 
 <p align="center">
