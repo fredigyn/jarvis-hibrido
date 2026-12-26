@@ -55,12 +55,10 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 
 ## 🎬 Demonstração
 
+https://github.com/user-attachments/assets/578acefe-1a14-41b6-9abc-ad85eee992cb
+
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=nivIeJSlUps&t=6s">
-    <img src="https://img.youtube.com/vi/nivIeJSlUps/maxresdefault.jpg" alt="Vídeo do Jarvis Híbrido no YouTube - clique para assistir" width="100%">
-  </a>
-  <br>
-  <sub><strong>Vídeo do Jarvis Híbrido.</strong> Clique na imagem (ou no link abaixo) para assistir no YouTube.</sub>
+  <sub><strong>Vídeo do Jarvis Híbrido.</strong> Clique no <strong>play</strong> para assistir aqui mesmo, sem sair do GitHub. Se preferir, <a href="https://www.youtube.com/watch?v=nivIeJSlUps&t=6s"><strong>assista no YouTube</strong></a>.</sub>
 </p>
 
 <p align="center">
@@ -72,7 +70,7 @@ Tudo com **modelos e ferramentas gratuitas**: sem API paga, sem servidor própri
 <p align="center">
   ▶️ <a href="https://www.youtube.com/watch?v=nivIeJSlUps&t=6s"><strong>Assistir ao vídeo no YouTube</strong></a>
   <br>
-  <sub>No vídeo, o papel de parede é apenas o cenário (o portal JARVIS). O aplicativo é o <strong>avatar flutuante</strong> por cima do desktop: o orbe vira o rosto holográfico, os painéis do HUD aparecem em volta e o Jarvis conversa e executa os pedidos por voz.</sub>
+  <sub>No vídeo, o papel de parede é apenas o cenário (o portal JARVIS). O aplicativo é o <strong>avatar flutuante</strong> por cima do desktop: o reator J.A.R.V.I.S. em camadas aparece no centro, os painéis do HUD ficam em volta e o Jarvis conversa e executa os pedidos por voz.</sub>
 </p>
 
 <p align="center">
