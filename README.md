@@ -228,7 +228,7 @@ Se você não fizer nada, a voz é a **voz pronta do Gemini** (já muito boa). P
 | Ver a tela | Botão redondo **Ver tela**, `Tab`, `Ctrl+Alt+S` ou pedindo por voz (*"olha a tela pra mim"*) |
 | Cancelar a tarefa | Botão de cancelar, `Esc` (no OpenCode interrompe o turno de verdade) |
 | Mostrar / ocultar o Jarvis | `Ctrl+Shift+J` ou o ícone da bandeja |
-| Gravar a tela | Cartão vermelho do gravador: o ícone redondo aperta `Win+Shift+R` (Ferramenta de Captura do Windows); o resto do cartão abre a pasta das gravações |
+| Gravar a tela | Use `Win+Shift+R` (Ferramenta de Captura do Windows) |
 | Ver o resultado do OpenCode | Clique no painel do cérebro no HUD (reabre o último resultado fixo na tela; fecha com clique ou `Esc`) |
 | Nova sessão / sessões do OpenCode | Botão direito → **🆕 Nova sessão no OpenCode** / **🗂️ Sessões do OpenCode** |
 | Diagnosticar o Desktop Commander | Botão direito → **🖥️ Desktop Commander — mostrar console (diagnóstico)** |
@@ -257,7 +257,7 @@ O Jarvis traz **7 cérebros de tarefas** (mais o Gemini/Nano Banana para imagens
 - **Zero-RAM nos cérebros web:** só o cérebro selecionado fica pré-carregado (invisível e pronto) para responder rápido; as outras contas ficam desmontadas, sem gastar RAM. **🧹 Liberar RAM do cérebro atual** desmonta a conta ativa quando você quiser.
 - **Painel do cérebro no HUD:** mostra a cor e o logo da marca ativa (Claude, ChatGPT ou a baleia do DeepSeek). Com cérebro web, clicar abre o navegador; com o OpenCode, reabre o painel de resultado.
 - **OpenCode em detalhe:** reaproveita a sessão "Jarvis" (se expirar, cria outra na pasta de trabalho), enfileira um pedido por vez, mostra diálogo de permissão quando o agente pede (**Negar** é o padrão), cancela de verdade com `Esc` e exibe o resultado com formatação, botão **Copiar** e lista de arquivos alterados.
-- **Criar imagem (Nano Banana):** botão direito → **🍌 Criar imagem (Nano Banana)** (ou peça por voz: *"cria uma imagem de..."*). O Gemini assume o painel; o login é manual e fica salvo. O **cartão do Nano Banana** no HUD abre o Gemini no Google Chrome (o Google bloqueia o login dentro do app).
+- **Criar imagem (Nano Banana):** botão direito → **🍌 Criar imagem (Nano Banana)** (ou peça por voz: *"cria uma imagem de..."*). O Gemini assume o painel interno do app; o login é manual e fica salvo.
 - **Segurança dos pedidos:** antes de qualquer pedido ir para um cérebro (web ou OpenCode), o Jarvis remove senhas, tokens e chaves de API.
 
 ---
@@ -423,7 +423,7 @@ O código e a documentação do Jarvis Híbrido estão sob a licença **MIT** �
 ## 🙌 Créditos e licenças de terceiros
 
 - **Reator J.A.R.V.I.S. em camadas (`src/renderer/avatar-novo/`):** derivado do projeto **ITACHI** (`the ITACHI project`), licença **MIT** — aviso em `src/renderer/rosto-holo/LICENSE-ITACHI.txt`.
-- **Modelo 3D do rosto holográfico:** "Robo_face" por Abhijith Sajikumar (Sketchfab), licença **CC-BY-4.0**; o olho do rosto foi portado do projeto ITACHI (MIT).
+- **Modelo 3D do rosto holográfico legado (não usado pelo reator atual):** "Robo_face" por Abhijith Sajikumar (Sketchfab), licença **CC-BY-4.0**; o olho do rosto foi portado do projeto ITACHI (MIT).
 - **Three.js** (r147, cópia local em `src/renderer/vendor/`) — licença MIT.
 - **Electron** — licença MIT.
 - **Gemini Live / Nano Banana (Google)** — sujeitos aos termos e cotas do Google.

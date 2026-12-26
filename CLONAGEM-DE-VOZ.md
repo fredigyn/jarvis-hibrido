@@ -52,7 +52,7 @@ O Jarvis suporta uma **voz clonada local** gerada pelo servidor `servidor-voz.py
 - Para trocar: botão direito → **🗣️ Voz do Jarvis** → Gemini, XTTS local, Fish Audio ou ElevenLabs. Numa instalação nova o padrão continua sendo a **voz pronta do Gemini**.
 - Para cadastrar as APIs: botão direito → **🗣️ Voz do Jarvis → 🔑 Configurar APIs de Voz…**. As chaves Fish Audio e ElevenLabs são guardadas localmente com proteção DPAPI do Windows. O ID Fish é opcional; o ID ElevenLabs é obrigatório.
 - Na janela de Configurações, **Testar voz** gera e reproduz a mesma frase curta no provedor selecionado. Assim você pode alternar entre Fish e ElevenLabs e comparar a naturalidade e a fluidez.
-- A integração usa PCM mono a 24 kHz, o mesmo formato que o reprodutor do orbe já consome. Fish Audio usa o modelo `s3-pro`; ElevenLabs usa `eleven_multilingual_v2`.
+- A integração usa PCM mono a 24 kHz, o mesmo formato que o reprodutor do orbe já consome. Fish Audio usa o modelo `s2.1-pro-free`; ElevenLabs usa `eleven_multilingual_v2`.
 
 ### Estrutura de pastas esperada pelo servidor
 

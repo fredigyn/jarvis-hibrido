@@ -127,21 +127,22 @@ O botão de cancelar interrompe a espera do Jarvis pela resposta do cérebro (p�
 - `navegador.js` / `navegador.css` (dentro de `orb.html`) — automação e gestão Zero-RAM dos 6 cérebros web (o OpenCode local roda sem `<webview>`); o painel do cérebro no HUD (avatar) mostra o cérebro ativo e, ao ser clicado, abre o painel do navegador (ou só avisa, no OpenCode)
 - `painel.js` / `painel.css` - painel de resultado do cérebro OpenCode local (markdown simples, arquivos alterados, cópia, links; 12 s na exibição automática e fixo quando reaberto pelo HUD)
 - `avatar-rosto.html` — página que conecta os módulos visuais:
-  - `avatar-rosto.css` — estilos atuais do Orb, palco 3D e painéis HUD; cada painel mantém opacidade e animação próprias
+  - `avatar-rosto.css` — estilos atuais do Orb, do reator e dos painéis HUD; cada painel mantém opacidade e animação próprias
   - `sons.js` e `avatar-orbe.js` — sons, animação e estados do Orb
   - `avatar-paineis.js` — lógica dos painéis HUD independentes e atualização dos dados (Bitcoin/dólar, Sistema, Temperatura, Resultado e Cérebro)
   - `avatar-sintetizador.js` — som do modo trabalhando, sintetizador holográfico e controle de visibilidade
-  - `rosto-holo.js` — ponte entre o Orb e o rosto holográfico
+  - `avatar-reator.js` — ponte entre o Orb e o reator em camadas: carrega `avatar-novo/index.html` no `#reator-cena`, repassa estado, voz e tamanho, trata o clique para desmontar/remontar e sincroniza o brilho da transição com os sons
+  - `avatar-novo/` — reator J.A.R.V.I.S. em camadas (`index.html`, `ponte.js`, `transicao.js`, `ajustes.js`, `s1.js`–`s8.js` e `layers/1.png`–`8.png`); derivado do projeto ITACHI (MIT), crédito em `rosto-holo/LICENSE-ITACHI.txt`
   - **Arquitetura atual dos painéis:** cada cartão (Bitcoin/dólar, Sistema, Temperatura e Resultado) é um elemento `.pn` independente na sua coluna. Cada um mantém posição, arraste e animação próprios; não agrupar cartões em contêineres compartilhados. A animação padrão de entrada/saída é comum. Após a animação, Sistema (`.pn.sysbar`), Temperatura (`.pn.temp`) e Resultado (`.pn.resultado`) devem manter opacidade integral (`opacity:1`) no elemento externo e nos wrappers/imagens principais, para corresponder ao Bitcoin. As rotinas de dados continuam atualizando os elementos internos pelos IDs próprios. O painel do Cérebro permanece separado.
   - **Separação de CSS ainda pendente:** não existe `avatar-paineis.css`; os estilos dos painéis continuam em `avatar-rosto.css`. Qualquer futura reorganização deve preservar os quatro cartões independentes, as posições salvas e a opacidade integral dos três painéis novos.
-  - `vendor/three.min.js`, `vendor/GLTFLoader.js`, `vendor/OrbitControls.js` — Three.js r147 local (sem CDN)
-  - `assets/rosto-holo/` - `robo_face.glb` (modelo 3D do rosto holográfico atual), carregado por `rosto-holo/index.html` via `app://jarvis/assets/rosto-holo/robo_face.glb`
-  - `assets/rosto/` - `rosto.glb` e `pele.jpg` do rosto antigo (não são mais carregados)
-  - `assets/gravador/` — `painel.png` (imagem do cartão do gravador de tela, usada por `avatar-paineis.js` via `app://jarvis/assets/gravador/painel.png`)
-  - `rosto-holo.js` - ponte entre o orbe e o rosto holográfico: transição, duplo clique, estados (`state`/`level`/`coberto`) e posição do sintetizador
-  - `rosto-holo/index.html` - rosto holográfico (Three.js, olhos, cabeça, mandíbula, cristal da testa), limitado a 60 fps na placa integrada; roda dentro de um iframe com `?embed`
+  - `vendor/three.min.js`, `vendor/GLTFLoader.js`, `vendor/OrbitControls.js` — Three.js r147 local (sem CDN), usado pelo rosto holográfico legado
+  - `assets/rosto-holo/` — `robo_face.glb` (modelo 3D do rosto holográfico legado; não é carregado pelo reator atual)
+  - `assets/rosto/` — `rosto.glb` e `pele.jpg` do rosto antigo (não são mais carregados)
+  - `assets/gravador/` — imagem do antigo cartão do gravador de tela (não usada pelo HUD atual)
+  - `rosto-holo.js` — removido; o avatar atual usa o reator em camadas (`avatar-reator.js` + `avatar-novo/`)
+  - `rosto-holo/index.html` — rosto holográfico legado (Three.js, olhos, cabeça, mandíbula, cristal da testa), limitado a 60 fps; não é mais carregado pelo `avatar-rosto.html`
   - `rosto-3d.js` - rosto antigo (não é mais carregado pelo `avatar-rosto.html`)
-  - Crédito do modelo do rosto: "Robo_face" por Abhijith Sajikumar (Sketchfab), licença CC-BY-4.0
+  - Crédito do modelo do rosto legado: "Robo_face" por Abhijith Sajikumar (Sketchfab), licença CC-BY-4.0
 - `tela.js` / `tela.css` — botões *Ver tela*, mudo e cancelar
 - `settings.html` / `settings.js` — tela de configurações
 
