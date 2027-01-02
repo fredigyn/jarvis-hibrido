@@ -8,6 +8,7 @@ import queue
 import re
 import subprocess
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Callable
@@ -148,20 +149,46 @@ class VozClonada:
                     headers={"Content-Type": "application/json"},
                 )
                 if self.motor == "fish":
-                    pedido = urllib.request.Request(
-                        "https://api.fish.audio/v1/tts",
-                        data=json.dumps({"text": frase, "reference_id": self.fish_voz, "format": "pcm",
-                                         "sample_rate": 24000, "latency": "balanced"}).encode("utf-8"),
-                        headers={"Authorization": "Bearer " + self.fish_chave, "model": self.fish_modelo,
-                                 "Content-Type": "application/json", "User-Agent": "jarvis-leve"},
-                    )
+                    chave = self.fish_chave.strip()
+                    if chave.lower().startswith("bearer "):
+                        chave = chave[7:].strip()
+                    def _req_fish(modelo):
+                        return urllib.request.Request(
+                            "https://api.fish.audio/v1/tts",
+                            data=json.dumps({"text": frase, "reference_id": self.fish_voz, "format": "pcm",
+                                             "sample_rate": 24000, "latency": "balanced"}).encode("utf-8"),
+                            headers={"Authorization": "Bearer " + chave, "model": modelo,
+                                     "Content-Type": "application/json", "User-Agent": "jarvis-leve"},
+                        )
+                    pedido = _req_fish(self.fish_modelo)
                 resto = b""
-                with urllib.request.urlopen(pedido, timeout=60) as r:
-                    while geracao == self._geracao and (bloco := r.read1(4800)):
-                        bloco = resto + bloco
-                        par = len(bloco) & ~1  # PCM 16 bits: só amostras inteiras
-                        resto = bloco[par:]
-                        self.tocar(bloco[:par])
+                try:
+                    with urllib.request.urlopen(pedido, timeout=60) as r:
+                        while geracao == self._geracao and (bloco := r.read1(4800)):
+                            bloco = resto + bloco
+                            par = len(bloco) & ~1  # PCM 16 bits: só amostras inteiras
+                            resto = bloco[par:]
+                            self.tocar(bloco[:par])
+                except urllib.error.HTTPError as exc:
+                    if exc.code == 402 and self.motor == "fish" and self.fish_modelo != "s2.1-pro-free":
+                        self.log(f"[Voz] modelo {self.fish_modelo} sem créditos; usando s2.1-pro-free.")
+                        self.fish_modelo = "s2.1-pro-free"
+                        with urllib.request.urlopen(_req_fish("s2.1-pro-free"), timeout=60) as r:
+                            while geracao == self._geracao and (bloco := r.read1(4800)):
+                                bloco = resto + bloco
+                                par = len(bloco) & ~1
+                                resto = bloco[par:]
+                                self.tocar(bloco[:par])
+                    else:
+                        raise
+            except urllib.error.HTTPError as exc:
+                detalhe = ""
+                try:
+                    detalhe = exc.read().decode("utf-8", "replace")[:200]
+                except Exception:
+                    pass
+                self.log(f"[Voz] falhou: HTTP {exc.code}: {detalhe or exc.reason}")
+                self.pronta = False
             except Exception as exc:
                 self.log(f"[Voz] falhou: {exc}")
                 self.pronta = False

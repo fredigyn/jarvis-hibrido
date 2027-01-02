@@ -18,7 +18,7 @@ VOZES = [("Charon","informativa, masculina"),("Puck","animada, masculina"),("Fen
  ("Laomedeia","animada, feminina"),("Achernar","macia, feminina"),("Gacrux","madura, feminina"),("Pulcherrima","direta, feminina"),
  ("Vindemiatrix","gentil, feminina"),("Sulafat","acolhedora, feminina")]
 PADRAO = {"tratamento": "senhor", "jeito": "", "frases": "", "google": "", "fish": "",
-          "servidor": "clonada", "voz_google": config.GEMINI_VOICE, "fish_voz": "", "fish_modelo": "s2.1-pro",
+          "servidor": "clonada", "voz_google": config.GEMINI_VOICE, "fish_voz": "", "fish_modelo": "s2.1-pro-free",
           "som_apresentacao": True}
 
 

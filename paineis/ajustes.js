@@ -98,7 +98,7 @@
       return campo('Servidor', '<select data-k="servidor">' + op('google', 'Google (Gemini)', d.servidor) + op('clonada', 'Voz clonada (neste PC)', d.servidor) + op('fish', 'Fish Audio', d.servidor) + '</select>') +
         '<div data-so="google">' + campo('Voz do Google', '<select data-k="voz_google">' + d.vozes.map(v => op(v[0], v[0] + ' (' + v[1] + ')', d.voz_google)).join('') + '</select>') + '</div>' +
         '<div data-so="fish">' + campo('ID da voz no Fish Audio', '<input data-k="fish_voz" value="' + esc(d.fish_voz) + '">') +
-        campo('Modelo', '<select data-k="fish_modelo">' + ['s2.1-pro', 's3-pro', 's2-pro'].map(m => op(m, m, d.fish_modelo)).join('') + '</select>') + '</div>';
+        campo('Modelo', '<select data-k="fish_modelo">' + ['s2.1-pro-free', 's2.1-pro', 's3-pro', 's2-pro'].map(m => op(m, m, d.fish_modelo)).join('') + '</select>') + '</div>';
     }],
   };
   const mostrarCampos = () => {
